@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load fa_extras %}
+
+{% block title %}نتیجه پرداخت — {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-md px-4 py-16">
+  <div class="card p-8 text-center">
+    {% if result.ok %}
+    <span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-100 text-3xl">✓</span>
+    <h1 class="mt-4 text-2xl font-black text-emerald-700">پرداخت موفق</h1>
+    <p class="mt-3 text-sm leading-7 text-stone-600">{{ result.message }}</p>
+
+    {% if ref_id %}
+    <p class="mt-3 text-sm text-stone-500">
+      شماره پیگیری:
+      <bdi class="font-black text-coffee-800" dir="ltr">{{ ref_id }}</bdi>
+    </p>
+    {% endif %}
+
+    {% if subscription %}
+    <div class="mt-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+      پلن <b>{{ subscription.plan.name }}</b> تا
+      <b>{{ subscription.expires_at|jalali }}</b> فعال شد.
+    </div>
+    {% endif %}
+
+    <a href="{% url 'billing_overview' %}" class="btn-primary mt-6 w-full">بازگشت به پنل اشتراک</a>
+
+    {% elif result.unknown %}
+    <span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-gold-300/40 text-3xl">⏳</span>
+    <h1 class="mt-4 text-2xl font-black text-gold-700">پرداخت در حال بررسی</h1>
+    <p class="mt-3 text-sm leading-7 text-stone-600">{{ result.message }}</p>
+    <p class="mt-2 text-xs leading-6 text-stone-400">
+      نگران نباشید؛ اگر پرداخت انجام شده باشد، اشتراک شما به‌صورت خودکار فعال می‌شود.
+      در صورت عدم اعمال، با پشتیبانی تماس بگیرید.
+    </p>
+    <a href="{% url 'billing_overview' %}" class="btn-outline mt-6 w-full">بازگشت به پنل</a>
+
+    {% else %}
+    <span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-red-100 text-3xl">✗</span>
+    <h1 class="mt-4 text-2xl font-black text-red-600">پرداخت ناموفق</h1>
+    <p class="mt-3 text-sm leading-7 text-stone-600">{{ result.message }}</p>
+    <a href="{% url 'billing_overview' %}" class="btn-primary mt-6 w-full">تلاش دوباره</a>
+    {% endif %}
+  </div>
+
+  <p class="mt-6 text-center text-xs text-stone-400">
+    پرداخت شما از طریق درگاه زرین‌پال انجام شد.
+  </p>
+</div>
+{% endblock %}

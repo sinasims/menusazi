@@ -1,0 +1,123 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}کارکنان{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">اعضای تیم</h1>
+    <p class="mt-1 text-sm text-stone-500">
+      دسترسی هر عضو فقط با عضویت فعال در همین فروشگاه تعیین می‌شود؛ ورود به حساب به‌تنهایی دسترسی نمی‌دهد.
+    </p>
+  </div>
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <div class="lg:col-span-2">
+    <div class="card overflow-hidden">
+      <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-stone-50">
+          <tr>
+            <th class="table-th">کاربر</th>
+            <th class="table-th">نقش</th>
+            <th class="table-th">وضعیت</th>
+            <th class="table-th">عضویت از</th>
+            <th class="table-th"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-100">
+          {% for m in memberships %}
+          <tr>
+            <td class="table-td">
+              <p class="font-bold text-stone-800" dir="ltr">{{ m.user.phone|fa_num }}</p>
+              {% if m.user.full_name %}<p class="text-xs text-stone-400">{{ m.user.full_name }}</p>{% endif %}
+            </td>
+            <td class="table-td">
+              {% if panel_membership.role == 'owner' and m.pk != panel_membership.pk %}
+              <form method="post" action="{% url 'staff_change_role' m.pk %}">{% csrf_token %}
+                <select name="role" class="input w-auto py-1.5 text-xs">
+                  <option value="owner" {% if m.role == 'owner' %}selected{% endif %}>مالک</option>
+                  <option value="manager" {% if m.role == 'manager' %}selected{% endif %}>مدیر</option>
+                  <option value="staff" {% if m.role == 'staff' %}selected{% endif %}>کارمند (عمومی)</option>
+                  <option value="kitchen" {% if m.role == 'kitchen' %}selected{% endif %}>آشپز</option>
+                  <option value="cashier" {% if m.role == 'cashier' %}selected{% endif %}>صندوقدار</option>
+                  <option value="waiter" {% if m.role == 'waiter' %}selected{% endif %}>گارسون</option>
+                  <option value="courier" {% if m.role == 'courier' %}selected{% endif %}>پیک</option>
+                </select>
+                <button class="btn-ghost px-2 py-1 text-xs">ثبت</button>
+              </form>
+{% include 'dashboard/partials/pagination.html' with nav_id='pager-top' %}
+              {% else %}
+              <span class="badge {% if m.role == 'owner' %}bg-gold-300/40 text-gold-700{% elif m.role == 'manager' %}bg-coffee-100 text-coffee-800{% else %}bg-stone-200 text-stone-600{% endif %}">
+                {{ m.get_role_display }}
+              </span>
+              {% endif %}
+            </td>
+            <td class="table-td">
+              <span class="badge {% if m.status == 'active' %}bg-emerald-100 text-emerald-700{% elif m.status == 'invited' %}bg-gold-300/40 text-gold-700{% else %}bg-red-100 text-red-600{% endif %}">
+                {{ m.get_status_display }}
+              </span>
+            </td>
+            <td class="table-td text-stone-500">{{ m.joined_at|jalali }}</td>
+            <td class="table-td">
+              <a href="{% url 'staff_edit' m.pk %}" class="btn-ghost px-2 py-1 text-xs">ویرایش نام</a>
+              {% if panel_membership.role == 'owner' and m.pk != panel_membership.pk %}
+              <form method="post" action="{% url 'staff_remove' m.pk %}" class="mt-2"
+                    data-confirm="این عضو حذف شود؟ دسترسی او بلافاصله قطع می‌شود.">
+                {% csrf_token %}
+                <button class="btn-ghost px-2 py-1 text-xs text-red-500">حذف</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="px-4 py-8 text-center text-sm text-stone-400">عضوی ثبت نشده است.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="mt-4 rounded-xl bg-coffee-50 px-4 py-3 text-xs leading-6 text-coffee-800">
+      ℹ️ عضو جدید با شماره موبایل اضافه می‌شود؛ تا وقتی او با همین شماره وارد نشده، وضعیتش «در انتظار پذیرش» است.
+      آخرین مالک هرگز قابل حذف یا تنزل نیست.
+    </div>
+  </div>
+
+  <div>
+    <div class="card p-6">
+      <h2 class="font-black text-coffee-900">افزودن عضو</h2>
+      <form method="post" class="mt-4 space-y-4">{% csrf_token %}
+        <div>
+          <label class="label" for="{{ form.phone.id_for_label }}">شماره موبایل</label>
+          {{ form.phone }}
+          {% for e in form.phone.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ e }}</p>{% endfor %}
+        </div>
+        <div>
+          <label class="label" for="{{ form.first_name.id_for_label }}">نام (اختیاری)</label>
+          {{ form.first_name }}
+        </div>
+        <div>
+          <label class="label" for="{{ form.last_name.id_for_label }}">نام خانوادگی (اختیاری)</label>
+          {{ form.last_name }}
+        </div>
+        <div>
+          <label class="label" for="{{ form.role.id_for_label }}">نقش</label>
+          {{ form.role }}
+        </div>
+        <button type="submit" class="btn-primary w-full">افزودن به تیم</button>
+      </form>
+
+      <div class="mt-5 space-y-2 text-xs leading-6 text-stone-500">
+        <p><b class="text-stone-700">مالک:</b> پرداخت، دامنه، کارکنان و همه تنظیمات.</p>
+        <p><b class="text-stone-700">مدیر:</b> منو، ظاهر، میزها و تنظیمات فروشگاه.</p>
+        <p><b class="text-stone-700">کارمند:</b> محصولات و وضعیت میزها.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% include 'dashboard/partials/pagination.html' with nav_id='pager-bottom' %}

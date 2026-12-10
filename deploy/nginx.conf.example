@@ -1,0 +1,161 @@
+# Nginx reverse proxy for منوسازی / MenuSazi (menusazi.ir)
+# ============================================================
+# Copy to /etc/nginx/sites-available/menusazi.ir and edit the three paths
+# marked TODO. Test with `nginx -t` before `systemctl reload nginx`.
+#
+# Why this file exists
+# --------------------
+# Django already emits the application's security headers (CSP with a per
+# request nonce, X-Content-Type-Options, X-Frame-Options, Referrer-Policy,
+# HSTS, Permissions-Policy) from config/settings/*.py + apps/core/middleware.py.
+# Nginx only has to do the three things Django cannot:
+#
+#   1. terminate TLS and redirect plain HTTP,
+#   2. serve /static/ and /media/ straight from disk (Django never sees them),
+#   3. upgrade /ws/ to a WebSocket and proxy everything else to Daphne.
+#
+# !!! NEVER add a `Content-Security-Policy` header here. !!!
+# The browser enforces *every* CSP header it receives. Django's policy carries
+# a nonce that is unique per request; a second, static policy from Nginx would
+# have no nonce and would block all inline scripts on every page.
+# The same applies to `add_header` inside a location: in Nginx, an `add_header`
+# declared in a location *replaces* every `add_header` inherited from the
+# server block, so headers must be repeated explicitly per location.
+
+# --------------------------------------------------------------------- #
+# Shared Daphne upstream (ASGI: HTTP + Channels WebSockets)
+# --------------------------------------------------------------------- #
+upstream menusazi_daphne {
+    server 127.0.0.1:8000 fail_timeout=0;
+    keepalive 32;
+}
+
+# --------------------------------------------------------------------- #
+# Plain HTTP -> HTTPS
+# --------------------------------------------------------------------- #
+server {
+    listen 80;
+    listen [::]:80;
+    server_name menusazi.ir www.menusazi.ir *.menusazi.ir;
+
+    # TODO: ACME http-01 challenges must stay reachable for certbot.
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# --------------------------------------------------------------------- #
+# HTTPS — the real site, including every tenant subdomain (<slug>.menusazi.ir)
+# --------------------------------------------------------------------- #
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+
+    # Tenant menus are served on <store-slug>.menusazi.ir, so the wildcard is
+    # required. BASE_DOMAIN in .env must be menusazi.ir.
+    server_name menusazi.ir www.menusazi.ir *.menusazi.ir;
+
+    # TODO: paths from `certbot --nginx` / `certbot certonly --webroot`.
+    ssl_certificate     /etc/letsencrypt/live/menusazi.ir/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/menusazi.ir/privkey.pem;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+
+    # HSTS: sent here so it also covers the files Nginx serves directly.
+    # Django sends the same header on application responses; duplicates are
+    # harmless (the browser keeps the longest max-age).
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+    add_header X-Content-Type-Options nosniff always;
+
+    server_tokens off;
+
+    # TODO: product images plus 3-D GLB models. Raise if you allow bigger
+    # uploads; Django's upload validators still enforce the real limits.
+    client_max_body_size 25m;
+
+    # Timeouts: WebSockets are long-lived, file uploads are slow on bad links.
+    proxy_read_timeout 300s;
+    proxy_send_timeout 300s;
+
+    # Compress everything text-shaped. Images/fonts are already compressed.
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_comp_level 5;
+    gzip_types text/plain text/css application/javascript application/json
+               application/xml image/svg+xml;
+
+    # ------------------------------------------------------------------ #
+    # Collected static files (ManifestStaticFilesStorage -> content-hashed)
+    # TODO: STATIC_ROOT from `manage.py collectstatic`.
+    # ------------------------------------------------------------------ #
+    location /static/ {
+        alias /srv/menusazi/staticfiles/;
+        access_log off;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        add_header X-Content-Type-Options nosniff always;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+    }
+
+    # ------------------------------------------------------------------ #
+    # User uploads: logos, covers, product photos, GLB models.
+    # Never execute anything out of here: uploads are validated to
+    # JPEG/PNG/WebP/GLB only (apps/core/validators.py), and the CSP still
+    # restricts script-src to same-origin + nonce even if that ever changed.
+    # ------------------------------------------------------------------ #
+    location /media/ {
+        alias /srv/menusazi/media/;
+        access_log off;
+        expires 7d;
+        add_header Cache-Control "public";
+        add_header X-Content-Type-Options nosniff always;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+        # Belt and braces: no script may ever be served from /media/.
+        add_header Content-Security-Policy "default-src 'none'; sandbox" always;
+    }
+
+    # ------------------------------------------------------------------ #
+    # Channels WebSockets (live orders, live courier assignments)
+    # ------------------------------------------------------------------ #
+    location /ws/ {
+        proxy_pass http://menusazi_daphne;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+        # Clients reconnect with backoff; a dead socket should not linger.
+        proxy_read_timeout 86400s;
+    }
+
+    # ------------------------------------------------------------------ #
+    # Everything else goes to Daphne.
+    # Security headers for these responses are set by Django — see the
+    # warning at the top of this file.
+    # ------------------------------------------------------------------ #
+    location / {
+        proxy_pass http://menusazi_daphne;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_redirect off;
+        # Streaming responses (long reports) must not be buffered.
+        proxy_buffering off;
+    }
+}

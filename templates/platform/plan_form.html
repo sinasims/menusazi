@@ -1,0 +1,83 @@
+{% extends 'platform/base.html' %}
+
+{% block title %}{% if plan %}ویرایش پلن{% else %}پلن جدید{% endif %}{% endblock %}
+{% block header %}فرم پلن اشتراک{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+  <a href="{% url 'platform_plans' %}" class="text-sm font-bold text-stone-500 hover:text-coffee-800">← بازگشت به پلن‌ها</a>
+
+  <div class="card mt-4 p-6">
+    <h2 class="text-lg font-black text-coffee-950">
+      {% if plan %}ویرایش «{{ plan.name }}»{% else %}پلن جدید{% endif %}
+    </h2>
+
+    <form method="post" class="mt-5 space-y-4">{% csrf_token %}
+
+      {% if form.non_field_errors %}
+      <div class="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+        {{ form.non_field_errors.0 }}
+      </div>
+      {% endif %}
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="label" for="{{ form.name.id_for_label }}">نام پلن *</label>
+          {{ form.name }}
+          {% for e in form.name.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ e }}</p>{% endfor %}
+        </div>
+        <div>
+          <label class="label" for="{{ form.slug.id_for_label }}">نامک *</label>
+          {{ form.slug }}
+          {% for e in form.slug.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ e }}</p>{% endfor %}
+        </div>
+        <div>
+          <label class="label" for="{{ form.price.id_for_label }}">قیمت (تومان) *</label>
+          {{ form.price }}
+          {% for e in form.price.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ e }}</p>{% endfor %}
+        </div>
+        <div>
+          <label class="label" for="{{ form.duration_days.id_for_label }}">مدت (روز) *</label>
+          {{ form.duration_days }}
+          {% for e in form.duration_days.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ e }}</p>{% endfor %}
+        </div>
+        <div>
+          <label class="label" for="{{ form.sort.id_for_label }}">ترتیب نمایش</label>
+          {{ form.sort }}
+        </div>
+        <div class="flex items-end gap-6 pb-2">
+          <label class="flex items-center gap-2 text-sm font-bold text-stone-600">
+            {{ form.is_trial }} پلن آزمایشی
+          </label>
+          <label class="flex items-center gap-2 text-sm font-bold text-stone-600">
+            {{ form.is_active }} فعال
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label class="label" for="{{ form.description.id_for_label }}">توضیحات</label>
+        {{ form.description }}
+      </div>
+
+      <div>
+        <label class="label" for="{{ form.features_text.id_for_label }}">مزایا (هر ردیف یک مورد)</label>
+        {{ form.features_text }}
+        {% if form.features_text.help_text %}<p class="mt-1 text-xs text-stone-400">{{ form.features_text.help_text }}</p>{% endif %}
+      </div>
+
+      <div>
+        <label class="label" for="{{ form.limits_json.id_for_label }}">محدودیت‌ها (JSON)</label>
+        {{ form.limits_json }}
+        {% if form.limits_json.help_text %}<p class="mt-1 text-xs text-stone-400">{{ form.limits_json.help_text }}</p>{% endif %}
+        {% for e in form.limits_json.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ e }}</p>{% endfor %}
+      </div>
+
+      <div class="flex gap-2">
+        <button type="submit" class="btn-primary">ذخیره پلن</button>
+        <a href="{% url 'platform_plans' %}" class="btn-ghost">انصراف</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}مناطق ارسال{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">مناطق ارسال</h1>
+    <p class="mt-1 text-sm text-stone-500">هزینه، حداقل مبلغ و آستانه ارسال رایگان هر منطقه.</p>
+  </div>
+  <a href="{% url 'delivery_zone_create' %}" class="btn-primary">＋ منطقه جدید</a>
+</div>
+
+<div class="mt-4 flex flex-wrap gap-2 text-xs font-bold">
+  <a href="{% url 'delivery_board' %}" class="btn-outline">تخته ارسال</a>
+  <a href="{% url 'courier_list' %}" class="btn-outline">پیکها</a>
+</div>
+
+<div class="card mt-4 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-right text-sm">
+      <thead class="bg-stone-50 text-xs text-stone-500 dark:bg-stone-800">
+        <tr>
+          <th class="table-th">منطقه</th>
+          <th class="table-th">هزینه ارسال</th>
+          <th class="table-th">حداقل سفارش</th>
+          <th class="table-th">ارسال رایگان از</th>
+          <th class="table-th">زمان تقریبی</th>
+          <th class="table-th">وضعیت</th>
+          <th class="table-th"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100 dark:divide-stone-800">
+        {% for zone in zones %}
+        <tr class="hover:bg-stone-50 dark:hover:bg-stone-900/60">
+          <td class="table-td font-black">{{ zone.name }}</td>
+          <td class="table-td">{{ zone.fee|fa_int }} تومان</td>
+          <td class="table-td">{{ zone.min_order|fa_int }} تومان</td>
+          <td class="table-td">
+            {% if zone.free_over is not None %}{{ zone.free_over|fa_int }} تومان{% else %}<span class="muted text-stone-400">—</span>{% endif %}
+          </td>
+          <td class="table-td">{{ zone.estimated_minutes }} دقیقه</td>
+          <td class="table-td">
+            <span class="badge {% if zone.is_active %}bg-emerald-100 text-emerald-700{% else %}bg-stone-100 text-stone-500{% endif %}">
+              {% if zone.is_active %}فعال{% else %}غیرفعال{% endif %}
+            </span>
+          </td>
+          <td class="table-td"><a href="{% url 'delivery_zone_edit' zone.pk %}" class="text-xs font-black brand-text">ویرایش ←</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="table-td py-12 text-center text-sm muted text-stone-400">هنوز منطقهای تعریف نشده است.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

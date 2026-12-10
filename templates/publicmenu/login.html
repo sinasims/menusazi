@@ -1,0 +1,142 @@
+{% load static fa_extras %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ورود مشتری — {{ store.name }}</title>
+  <meta name="description" content="ورود به حساب مشتری {{ store.name }} — منوی دیجیتال {{ store.city|default:'' }}">
+  <meta name="theme-color" content="{{ theme.primary_color }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+  <link rel="stylesheet" href="{% static 'dist/output.css' %}">
+  <link rel="stylesheet" href="{% static 'src/menu-lux.css' %}?v=20261204m">
+  <link rel="stylesheet" href="{% static 'src/menu-account.css' %}?v=20261205d">
+  <style>
+    :root {
+      --brand: {{ theme.primary_color }};
+      --accent: {{ theme.accent_color }};
+    }
+  </style>
+</head>
+<body class="mlx-body antialiased">
+
+<!-- Icon sprite (SVG, no emoji) -->
+<svg class="mlx-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 8h13v7a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V8Z"/><path d="M17 9h2.5a2.5 2.5 0 0 1 0 5H17"/><path d="M7 3v2M11 2v3M15 3v2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3h3l1.5 4-2 1.5a12 12 0 0 0 6.4 6.4l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16 16 0 0 1 4.6 5.2 2 2 0 0 1 6.6 3Z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+</svg>
+
+<div class="mlx-ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<!-- ============================ Store hero ============================ -->
+<header class="acc-hero">
+  <div class="acc-hero-media{% if not theme.cover and not store.cover %} acc-no-cover{% endif %}">
+    {% if theme.cover %}
+    <img src="{{ theme.cover.url }}" alt="" fetchpriority="high">
+    {% elif store.cover %}
+    <img src="{{ store.cover.url }}" alt="" fetchpriority="high">
+    {% endif %}
+  </div>
+  <div class="acc-hero-veil"></div>
+
+  <div class="acc-hero-inner">
+    {% if theme.logo %}
+    <img src="{{ theme.logo.url }}" alt="{{ store.name }}" class="acc-logo">
+    {% elif store.logo %}
+    <img src="{{ store.logo.url }}" alt="{{ store.name }}" class="acc-logo">
+    {% else %}
+    <span class="acc-logo-fallback"><svg class="mlx-icon"><use href="#i-cup"></use></svg></span>
+    {% endif %}
+
+    <div class="min-w-0">
+      <p class="acc-eyebrow">
+        <span>حساب مشتری · {{ BRAND_NAME }}</span>
+        {% if store.city %}<span>·</span><span>{{ store.city }}</span>{% endif %}
+        {% if open_now %}
+        <span class="mlx-status"><span class="mlx-dot"></span> باز است</span>
+        {% else %}
+        <span class="mlx-status is-closed"><span class="mlx-dot"></span> بسته است</span>
+        {% endif %}
+      </p>
+      <h1>{{ store.name }}</h1>
+      {% if store.description %}<p class="acc-hero-sub">{{ store.description }}</p>{% endif %}
+    </div>
+  </div>
+</header>
+
+<!-- ============================ Sign-in ============================ -->
+<main class="acc-page">
+  <section class="acc-card mlx-glass">
+    <h2 class="acc-title">ورود با شماره موبایل</h2>
+    <p class="acc-lead">
+      شماره موبایل خود را وارد کنید؛ کد تأیید یک‌بارمصرف برای <b>{{ store.name }}</b>
+      پیامک می‌شود و با آن می‌توانید سفارش‌هایتان را ببینید.
+    </p>
+
+    {% if error %}
+    <p class="acc-error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="acc-field">
+        <label class="acc-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+        {{ form.phone }}
+        {% if form.phone.errors %}
+        <p class="acc-field-error">{{ form.phone.errors.0 }}</p>
+        {% endif %}
+      </div>
+      <button type="submit" class="acc-btn">
+        <svg class="mlx-icon mlx-icon--sm"><use href="#i-user"></use></svg>
+        دریافت کد تأیید
+      </button>
+    </form>
+
+    {% if store.phone or store.address %}
+    <div class="acc-chips">
+      {% if store.phone %}
+      <a class="acc-chip" href="tel:{{ store.phone }}">
+        <svg class="mlx-icon mlx-icon--sm"><use href="#i-phone"></use></svg>
+        <span dir="ltr">{{ store.phone|fa_num }}</span>
+      </a>
+      {% endif %}
+      {% if store.address %}
+      <span class="acc-chip">
+        <svg class="mlx-icon mlx-icon--sm"><use href="#i-pin"></use></svg>
+        <span>{{ store.address }}</span>
+      </span>
+      {% endif %}
+      <span class="acc-chip">
+        <svg class="mlx-icon mlx-icon--sm"><use href="#i-clock"></use></svg>
+        <span>{% if open_now %}همین حالا بازیم{% else %}برای امروز بسته‌ایم{% endif %}</span>
+      </span>
+    </div>
+    {% endif %}
+
+    <p class="acc-note">
+      ورود مشتری فقط برای همین منو است و دسترسی به پنل مدیریت ایجاد نمی‌کند.
+      با ورود، <a href="{% url 'core:terms' %}" style="color:var(--mlx-gold);font-weight:800">شرایط استفاده</a>
+      و <a href="{% url 'core:privacy' %}" style="color:var(--mlx-gold);font-weight:800">حریم خصوصی</a> را می‌پذیرید.
+    </p>
+
+    <div class="acc-links">
+      <a href="{% url 'menu_page' slug=store.slug %}">← بازگشت به منو</a>
+      <span class="acc-links-alt">
+        <a href="{% url 'core:privacy' %}">حریم خصوصی</a>
+        <a href="{% url 'core:terms' %}">شرایط استفاده</a>
+      </span>
+    </div>
+  </section>
+</main>
+
+<footer class="acc-foot">
+  <span>© {% now "Y" as current_year %}{{ current_year|fa_num }} {{ store.name }}{% if store.city %} · {{ store.city }}{% endif %}</span>
+  <a href="{% url 'core:home' %}">ساخته‌شده با {{ BRAND_NAME }}</a>
+</footer>
+
+</body>
+</html>

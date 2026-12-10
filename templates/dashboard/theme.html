@@ -1,0 +1,166 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}ظاهر منو{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">ظاهر منو</h1>
+    <p class="mt-1 text-sm text-stone-500">رنگ، فونت، تصاویر و بخش‌های منو را با برند کافه‌ات هماهنگ کن.</p>
+  </div>
+  <a href="{% url 'menu_page' panel_store.slug %}?preview=1" target="_blank" class="btn-outline">👁 پیش‌نمایش زنده</a>
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <!-- form -->
+  <div class="lg:col-span-2">
+    <form method="post" enctype="multipart/form-data" class="card p-6">{% csrf_token %}
+
+      {% if form.non_field_errors %}
+      <div class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+        {{ form.non_field_errors.0 }}
+      </div>
+      {% endif %}
+
+      <h2 class="font-black text-coffee-900">رنگ‌ها و فونت</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="label" for="{{ form.primary_color.id_for_label }}">رنگ اصلی</label>
+          {{ form.primary_color }}
+        </div>
+        <div>
+          <label class="label" for="{{ form.accent_color.id_for_label }}">رنگ تاکیدی</label>
+          {{ form.accent_color }}
+        </div>
+        <div>
+          <label class="label" for="{{ form.font.id_for_label }}">فونت</label>
+          {{ form.font }}
+        </div>
+        <div>
+          <label class="label" for="{{ form.dark_mode.id_for_label }}">حالت تیره</label>
+          {{ form.dark_mode }}
+        </div>
+      </div>
+
+      <h2 class="mt-6 font-black text-coffee-900">تصاویر</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="label" for="{{ form.logo.id_for_label }}">لوگو</label>
+          {{ form.logo }}
+          {% if theme.logo %}<img src="{{ theme.logo.url }}" class="mt-2 h-14 rounded-xl" alt="لوگو">{% endif %}
+        </div>
+        <div>
+          <label class="label" for="{{ form.cover.id_for_label }}">تصویر کاور (بنر بالای منو)</label>
+          {{ form.cover }}
+          {% if theme.cover %}<img src="{{ theme.cover.url }}" class="mt-2 h-24 w-full rounded-xl object-cover" alt="کاور">{% endif %}
+        </div>
+      </div>
+
+      <h2 class="mt-6 font-black text-coffee-900">فاوآیکون (آیکون مرورگر)</h2>
+      <p class="mt-1 text-sm text-stone-500">
+        آیکون اختصاصی کافه در تب مرورگر، بوک‌مارک و صفحه اصلی گوشی.
+        <br>پیش‌فرض: آیکون فنجان قهوه (متمایز از برند پلتفرم).
+      </p>
+      <div class="mt-4 grid gap-4 sm:grid-cols-3">
+        <div>
+          <label class="label" for="{{ form.favicon_ico.id_for_label }}">{{ form.favicon_ico.label }}</label>
+          {{ form.favicon_ico }}
+          {% if form.favicon_ico.help_text %}<p class="mt-1 text-xs text-stone-400">{{ form.favicon_ico.help_text }}</p>{% endif %}
+          {% if theme.favicon_ico %}
+          <div class="mt-2 text-xs text-stone-500">جاری: <a href="{{ theme.favicon_ico.url }}" target="_blank" class="underline">مشاهده</a></div>
+          {% endif %}
+        </div>
+        <div>
+          <label class="label" for="{{ form.favicon_png.id_for_label }}">{{ form.favicon_png.label }}</label>
+          {{ form.favicon_png }}
+          {% if form.favicon_png.help_text %}<p class="mt-1 text-xs text-stone-400">{{ form.favicon_png.help_text }}</p>{% endif %}
+          {% if theme.favicon_png %}
+          <img src="{{ theme.favicon_png.url }}" class="mt-2 h-12 w-12 rounded" alt="PNG">
+          {% endif %}
+        </div>
+        <div>
+          <label class="label" for="{{ form.favicon_svg.id_for_label }}">{{ form.favicon_svg.label }}</label>
+          {{ form.favicon_svg }}
+          {% if form.favicon_svg.help_text %}<p class="mt-1 text-xs text-stone-400">{{ form.favicon_svg.help_text }}</p>{% endif %}
+          {% if theme.favicon_svg %}
+          <div class="mt-2 text-xs text-stone-500">جاری: <a href="{{ theme.favicon_svg.url }}" target="_blank" class="underline">مشاهده</a></div>
+          {% endif %}
+        </div>
+      </div>
+
+      <h2 class="mt-6 font-black text-coffee-900">بخش‌های نمایشی</h2>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        {% for field in form %}
+        {% if field.name|slice:':5' == 'show_' or field.name == 'published' %}
+        <label class="flex items-center gap-2.5 rounded-xl border border-stone-200 px-4 py-3 text-sm font-bold text-stone-600">
+          {{ field }} {{ field.label }}
+        </label>
+        {% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="mt-6 flex gap-2">
+        <button type="submit" class="btn-primary">ذخیره ظاهر</button>
+      </div>
+    </form>
+
+    <!-- section order -->
+    <div class="card mt-6 p-6">
+      <h2 class="font-black text-coffee-900">ترتیب بخش‌های انتهای منو</h2>
+      <div class="mt-4 flex flex-wrap gap-2">
+        {% for section in sections %}
+        <div class="flex items-center gap-1 rounded-xl border border-stone-200 px-3 py-2 text-sm font-bold text-stone-600">
+          {{ section.label }}
+          <form method="post" action="{% url 'theme_move_section' %}">{% csrf_token %}
+            <input type="hidden" name="section" value="{{ section.key }}">
+            <input type="hidden" name="direction" value="up">
+            <button class="px-1 text-stone-400 hover:text-coffee-800">▲</button>
+          </form>
+          <form method="post" action="{% url 'theme_move_section' %}">{% csrf_token %}
+            <input type="hidden" name="section" value="{{ section.key }}">
+            <input type="hidden" name="direction" value="down">
+            <button class="px-1 text-stone-400 hover:text-coffee-800">▼</button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- presets -->
+  <div>
+    <div class="card p-6">
+      <h2 class="font-black text-coffee-900">قالب‌های آماده</h2>
+      <p class="mt-1 text-xs text-stone-500">با یک کلیک رنگ‌ها و حالت تیره پیش‌فرض یک قالب را اعمال کن.</p>
+      <div class="mt-4 space-y-3">
+        {% for p in presets %}
+        <div class="rounded-xl border border-stone-200 p-4">
+          <div class="flex items-center gap-2">
+            <span class="h-5 w-5 rounded-full" style="background:{{ p.defaults.primary_color|default:'#874e37' }}"></span>
+            <span class="h-5 w-5 rounded-full" style="background:{{ p.defaults.accent_color|default:'#f59e0b' }}"></span>
+            <p class="text-sm font-black text-stone-800">{{ p.name }}</p>
+          </div>
+          <p class="mt-1 text-xs leading-6 text-stone-500">{{ p.description }}</p>
+          <form method="post" action="{% url 'theme_apply_preset' p.pk %}" class="mt-2">{% csrf_token %}
+            <button class="btn-outline w-full px-3 py-1.5 text-xs">اعمال این قالب</button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card mt-4 p-6">
+      <h2 class="font-black text-coffee-900">وضعیت انتشار</h2>
+      <p class="mt-2 text-sm text-stone-600">
+        {% if theme.published %}
+        منوی شما <b class="text-emerald-600">منتشر</b> است و برای مشتری‌ها قابل مشاهده است.
+        {% else %}
+        منوی شما <b class="text-red-600">پیش‌نویس</b> است و فقط با لینک پیش‌نمایش دیده می‌شود.
+        {% endif %}
+      </p>
+      <p class="mt-3 text-xs text-stone-400">تغییرات بلافاصله پس از ذخیره اعمال می‌شوند.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

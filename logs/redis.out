@@ -1,0 +1,10 @@
+566:C 10 Dec 2026 13:44:20.535 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+566:C 10 Dec 2026 13:44:20.536 * Redis version=7.2.16, bits=64, commit=00000000, modified=0, pid=566, just started
+566:C 10 Dec 2026 13:44:20.537 * Configuration loaded
+566:M 10 Dec 2026 13:44:20.538 # You requested maxclients of 10000 requiring at least 10032 max file descriptors.
+566:M 10 Dec 2026 13:44:20.538 # Server can't set maximum open files to 10032 because of OS error: Operation not permitted.
+566:M 10 Dec 2026 13:44:20.539 # Current maximum open files is 3200. maxclients has been reduced to 3168 to compensate for low ulimit. If you need higher maxclients increase 'ulimit -n'.
+566:M 10 Dec 2026 13:44:20.539 * monotonic clock: POSIX clock_gettime
+566:M 10 Dec 2026 13:44:20.540 * Running mode=standalone, port=6379.
+566:M 10 Dec 2026 13:44:20.544 * Server initialized
+566:M 10 Dec 2026 13:44:20.545 * Ready to accept connections tcp

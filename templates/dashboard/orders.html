@@ -1,0 +1,126 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+{% load static %}
+
+{% block title %}سفارشها{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">سفارشها</h1>
+    <p class="mt-1 text-sm text-stone-500">سفارشهای ثبتشده از منوی دیجیتال و وضعیت پرداخت آنها.</p>
+  </div>
+  <a href="{% url 'order_settings' %}" class="btn-outline">⚙ تنظیمات سفارش</a>
+  <span id="live-status" class="badge bg-stone-200 text-stone-500">در حال اتصال…</span>
+</div>
+
+<form method="get" class="mt-5 flex flex-wrap items-center gap-2">
+  <select name="status" class="input w-auto">
+    <option value="">همه وضعیتها</option>
+    {% for value, label in status_choices %}
+    <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn-primary">فیلتر</button>
+  <a href="{% url 'order_list' %}" class="btn-ghost">پاک کردن</a>
+</form>
+{% include 'dashboard/partials/pagination.html' with nav_id='pager-top' %}
+
+<div class="card mt-5 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-right text-sm">
+      <thead class="bg-stone-50 text-xs text-stone-500 dark:bg-stone-800">
+        <tr>
+          <th class="table-th">شماره</th>
+          <th class="table-th">مشتری</th>
+          <th class="table-th">نوع</th>
+          <th class="table-th">مبلغ</th>
+          <th class="table-th">پرداخت</th>
+          <th class="table-th">وضعیت</th>
+          <th class="table-th">زمان</th>
+          <th class="table-th"></th>
+        </tr>
+      </thead>
+      <tbody id="orders-rows" class="divide-y divide-stone-100 dark:divide-stone-800">
+        {% for row in rows %}
+        {% with order=row.order %}
+        <tr data-order-id="{{ order.pk }}" class="hover:bg-stone-50 dark:hover:bg-stone-900/60">
+          <td class="table-td font-black" dir="ltr">{{ order.display_number }}</td>
+          <td class="table-td" data-order-customer>
+            <p class="font-bold">{{ order.customer_name }}</p>
+            <p class="text-[11px] muted text-stone-400" dir="ltr">{{ order.phone }}</p>
+          </td>
+          <td class="table-td text-xs" data-order-type>{{ order.get_order_type_display }}
+            {% if order.table %}<span class="muted text-stone-400">· {{ order.table.name }}</span>{% endif %}
+            {% if row.delivery %}
+            <span data-order-delivery-view class="mt-1 block text-[10px] muted text-stone-400">{{ row.delivery.get_status_display }}</span>
+            {% endif %}
+            {% if row.assign_form %}
+            <form data-order-assign-form data-live-form="assign" method="post" action="{% url 'order_list' %}" class="mt-2 flex items-center gap-1">
+              {% csrf_token %}
+              <input type="hidden" name="form" value="assign">
+              <input type="hidden" name="order_id" value="{{ order.pk }}">
+              <input type="hidden" name="back" value="{{ status_filter }}">
+              <input type="hidden" name="page" value="{{ page_obj.number }}">
+              {{ row.assign_form.courier }}
+              <button type="submit" class="btn-ghost px-2 py-1 text-[11px]">تعیین پیک</button>
+            </form>
+            {% endif %}
+          </td>
+          <td class="table-td font-black" data-order-total>{{ order.total_amount|fa_int }} <span class="text-[10px] font-normal muted">تومان</span></td>
+          <td class="table-td text-xs">
+            <span data-order-payment-view>
+              <span class="badge {% if order.payment_status == 'paid' %}bg-emerald-100 text-emerald-700{% else %}bg-stone-100 text-stone-500{% endif %}">
+                {{ order.get_payment_status_display }}
+              </span>
+              <span class="mt-1 block text-[10px] muted text-stone-400">{{ order.get_payment_method_display }}</span>
+            </span>
+            {% if can_manage_payment %}
+            <form data-live-form="payment" method="post" action="{% url 'order_list' %}" class="mt-2 flex items-center gap-1">
+              {% csrf_token %}
+              <input type="hidden" name="form" value="payment">
+              <input type="hidden" name="order_id" value="{{ order.pk }}">
+              <input type="hidden" name="back" value="{{ status_filter }}">
+              <input type="hidden" name="page" value="{{ page_obj.number }}">
+              {{ row.payment_form.payment_status }}
+              <button type="submit" class="btn-ghost px-2 py-1 text-[11px]">ثبت</button>
+            </form>
+            {% endif %}
+          </td>
+          <td class="table-td text-xs">
+            <span data-order-status-view>
+              <span class="badge bg-coffee-100 text-coffee-800">{{ order.get_status_display }}</span>
+            </span>
+            {% if can_manage_status %}
+            <form data-live-form="status" method="post" action="{% url 'order_list' %}" class="mt-2 flex items-center gap-1">
+              {% csrf_token %}
+              <input type="hidden" name="form" value="status">
+              <input type="hidden" name="order_id" value="{{ order.pk }}">
+              <input type="hidden" name="back" value="{{ status_filter }}">
+              <input type="hidden" name="page" value="{{ page_obj.number }}">
+              {{ row.status_form.status }}
+              <button type="submit" class="btn-ghost px-2 py-1 text-[11px]">ثبت</button>
+            </form>
+            {% endif %}
+          </td>
+          <td class="table-td text-[11px] muted text-stone-400" data-order-created>{{ order.created_at|jalali }} <span class="block">{{ order.created_at|jalali_time }}</span></td>
+          <td class="table-td">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-black">
+              <a href="{% url 'order_detail' order.pk %}" class="brand-text">جزئیات ←</a>
+              <a href="{% url 'order_receipt' order.pk %}?paper=80&amp;autoprint=1" target="_blank"
+                 class="text-stone-500 hover:text-coffee-800" title="چاپ فیش حرارتی ۸۰ میلیمتر">🖨 چاپ</a>
+            </div>
+          </td>
+        </tr>
+        {% endwith %}
+        {% empty %}
+        <tr><td colspan="8" class="table-td py-12 text-center text-sm muted text-stone-400">هنوز سفارشی ثبت نشده است.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include 'dashboard/partials/pagination.html' with nav_id='pager-bottom' %}
+
+{% endblock %}

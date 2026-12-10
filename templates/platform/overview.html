@@ -1,0 +1,105 @@
+{% extends 'platform/base.html' %}
+{% load fa_extras %}
+
+{% block title %}نمای کلی{% endblock %}
+{% block header %}نمای کلی سامانه{% endblock %}
+
+{% block content %}
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+  <div class="card p-5">
+    <p class="text-xs font-bold text-stone-400">کل فروشگاه‌ها</p>
+    <p class="mt-1 text-3xl font-black text-coffee-900">{{ stats.stores|fa_num }}</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-xs font-bold text-stone-400">فروشگاه‌های فعال</p>
+    <p class="mt-1 text-3xl font-black text-emerald-600">{{ stats.active_stores|fa_num }}</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-xs font-bold text-stone-400">اشتراک‌های فعال</p>
+    <p class="mt-1 text-3xl font-black text-coffee-900">{{ stats.active_subs|fa_num }}</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-xs font-bold text-stone-400">درآمد این ماه</p>
+    <p class="mt-1 text-2xl font-black text-gold-600">{{ stats.revenue_month|fa_int }}</p>
+    <p class="text-[10px] text-stone-400">تومان</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-xs font-bold text-stone-400">پرداخت‌های نیازمند بررسی</p>
+    <p class="mt-1 text-3xl font-black {% if stats.unknown_payments > 0 %}text-red-600{% else %}text-stone-700{% endif %}">
+      {{ stats.unknown_payments|fa_num }}
+    </p>
+  </div>
+  <div class="card p-5">
+    <p class="text-xs font-bold text-stone-400">دامنه‌های در انتظار تأیید</p>
+    <p class="mt-1 text-3xl font-black text-coffee-900">{{ stats.pending_domains|fa_num }}</p>
+  </div>
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+  <div class="card overflow-hidden">
+    <div class="border-b border-stone-100 px-6 py-4">
+      <h2 class="font-black text-coffee-900">درآمد ماهانه (تومان)</h2>
+    </div>
+    <div class="p-6">
+      {% for row in monthly_revenue %}
+      <div class="mb-3">
+        <div class="flex justify-between text-xs font-bold">
+          <span class="text-stone-500">{{ row.month|jalali:'%Y/%m' }}</span>
+          <span class="text-coffee-800">{{ row.total|fa_int }} تومان · {{ row.count|fa_num }} فاکتور</span>
+        </div>
+        <div class="mt-1 h-2 overflow-hidden rounded-full bg-stone-100">
+          <div class="h-full rounded-full bg-gold-500" style="width: {% widthratio row.total max_revenue 100 %}%"></div>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-sm text-stone-400">هنوز پرداخت موفقی ثبت نشده است.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="space-y-6">
+    <div class="card overflow-hidden">
+      <div class="flex items-center justify-between border-b border-stone-100 px-6 py-4">
+        <h2 class="font-black text-coffee-900">آخرین فروشگاه‌ها</h2>
+        <a href="{% url 'platform_stores' %}" class="text-xs font-bold text-coffee-700 hover:underline">همه →</a>
+      </div>
+      <table class="w-full">
+        <tbody class="divide-y divide-stone-100">
+          {% for s in recent_stores %}
+          <tr class="hover:bg-stone-50">
+            <td class="px-6 py-3 text-sm">
+              <a href="{% url 'platform_store_detail' s.pk %}" class="font-bold text-stone-800 hover:text-coffee-800">{{ s.name }}</a>
+              <span class="block text-xs text-stone-400" dir="ltr">{{ s.slug }}</span>
+            </td>
+            <td class="px-6 py-3 text-left">
+              <span class="badge {% if s.status == 'active' %}bg-emerald-100 text-emerald-700{% elif s.status == 'suspended' %}bg-red-100 text-red-600{% else %}bg-stone-200 text-stone-600{% endif %}">
+                {{ s.get_status_display }}
+              </span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td class="px-6 py-6 text-center text-sm text-stone-400">فروشگاهی ثبت نشده است.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card overflow-hidden">
+      <div class="border-b border-stone-100 px-6 py-4">
+        <h2 class="font-black text-coffee-900">آخرین رویدادها</h2>
+      </div>
+      <ul class="divide-y divide-stone-100">
+        {% for log in recent_audit %}
+        <li class="px-6 py-3 text-xs">
+          <span class="font-black text-stone-700">{{ log.action }}</span>
+          <span class="text-stone-400">· {{ log.store.name|default:'—' }}</span>
+          <span class="block text-stone-400">{{ log.created_at|jalali_time }}</span>
+        </li>
+        {% empty %}
+        <li class="px-6 py-6 text-center text-sm text-stone-400">رویدادی ثبت نشده است.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

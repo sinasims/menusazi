@@ -1,0 +1,95 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}دستیار هوشمند{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">دستیار هوشمند فروشگاه</h1>
+    <p class="mt-1 text-sm text-stone-500">
+      پاسخ از روی منوی منتشرشده و گزارشهای همین فروشگاه — بدون سرویس خارجی و بدون تغییر دادهها
+    </p>
+  </div>
+  <span class="badge bg-coffee-100 text-coffee-800">سقف روزانه {{ daily_limit|fa_num }} درخواست</span>
+</div>
+
+{% if error %}
+<div class="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{{ error }}</div>
+{% endif %}
+
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+  <!-- Customer assistant -->
+  <section class="card p-5">
+    <h2 class="font-black text-coffee-900">🧋 دستیار مشتری</h2>
+    <p class="mt-1 text-xs leading-6 text-stone-500">
+      درباره منو، سلیقه، بودجه یا آلرژنها بپرسید. دستیار فقط اطلاعات ثبتشده فروشگاه را میخواند.
+    </p>
+    <form method="post" class="mt-4 space-y-3">
+      {% csrf_token %}
+      <input type="hidden" name="scope" value="customer">
+      <label class="block text-xs font-bold text-stone-500" for="assistant-query">پرسش مشتری</label>
+      <input id="assistant-query" name="query" class="input w-full" value="{{ query }}"
+             placeholder="مثلاً: یک نوشیدنی ارزان با شیر پیشنهاد بده" maxlength="500">
+      <label class="block text-xs font-bold text-stone-500" for="assistant-budget">بودجه (تومان، اختیاری)</label>
+      <input id="assistant-budget" name="budget" class="input w-full" value="{{ budget }}"
+             placeholder="مثلاً: 60000" maxlength="20">
+      <button type="submit" class="btn-primary w-full">دریافت پیشنهاد</button>
+    </form>
+
+    {% if answer %}
+    <div class="mt-5 rounded-xl border border-coffee-100 bg-coffee-50 p-4">
+      <p style="white-space: pre-line;" class="text-sm leading-7 text-coffee-900">{{ answer }}</p>
+    </div>
+    {% endif %}
+
+    {% if products %}
+    <div class="mt-4 space-y-2">
+      {% for product in products %}
+      <div class="rounded-xl border border-stone-200 p-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-coffee-900">{{ product.name }}</span>
+          <span class="text-sm font-black text-coffee-700">{{ product.price|fa_money }}</span>
+        </div>
+        {% if product.tags %}
+        <p class="mt-1 text-xs text-stone-500">برچسبها: {{ product.tags|join:'، ' }}</p>
+        {% endif %}
+        {% if product.allergens %}
+        <p class="mt-1 text-xs text-amber-700">آلرژنها: {{ product.allergens|join:'، ' }}</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Manager assistant -->
+  <section class="card p-5">
+    <h2 class="font-black text-coffee-900">📊 دستیار مدیر</h2>
+    <p class="mt-1 text-xs leading-6 text-stone-500">
+      تحلیل فروش، محصولات پرفروش و کمفروش، موجودی کم و سفارشهای پرداخت نشده.
+    </p>
+    <div class="mt-4 space-y-3">
+      {% for insight in insights %}
+      <article class="rounded-xl border border-stone-200 p-4">
+        <h3 class="text-sm font-black text-coffee-900">
+          {% if insight.kind == 'low_stock' %}⚠️
+          {% elif insight.kind == 'unpaid_orders' %}💰
+          {% elif insight.kind == 'top_products' %}🔥
+          {% elif insight.kind == 'slow_products' %}🐢
+          {% elif insight.kind == 'repeat_customers' %}🔁
+          {% else %}📈{% endif %}
+          {{ insight.title }}
+        </h3>
+        <p class="mt-1 text-xs leading-6 text-stone-600">{{ insight.body }}</p>
+      </article>
+      {% empty %}
+      <p class="text-sm text-stone-500">آخرین تحلیلها در دسترس نیستند. صفحه را دوباره بارگذاری کنید.</p>
+      {% endfor %}
+    </div>
+    <p class="mt-4 text-[11px] leading-5 text-stone-400">
+      تمام پیشنهادها قابل خواندن و مبتنی بر دادههای فروشگاهاند. تغییر قیمت یا حذف محصول فقط با تأیید صریح از پنل امکانپذیر است.
+    </p>
+  </section>
+</div>
+{% endblock %}

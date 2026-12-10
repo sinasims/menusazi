@@ -1,0 +1,58 @@
+/* Quill layout for the Django-admin BlogPost body editor.
+   Served as a real stylesheet instead of being injected with
+   document.createElement('style'): CSP style-src requires a nonce on inline
+   <style> blocks, and a <style> created from JS cannot carry this request's
+   nonce. See apps/core/middleware.py.
+
+   Two id sets are covered because static/src/blog-admin-quill.js (v1, kept for
+   reference) wraps the editor in #blog-admin-editor while blog-admin-quill.v2.js
+   — the one BlogPostAdmin actually loads — wraps it in #blog-admin-quill-wrap. */
+
+#blog-admin-quill-wrap,
+#blog-admin-editor {
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  overflow: hidden;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#blog-admin-quill-wrap .ql-toolbar.ql-snow,
+#blog-admin-editor .ql-toolbar.ql-snow {
+  border: 0;
+  border-bottom: 1px solid #d1d5db;
+  background: #f9fafb;
+}
+
+#blog-admin-quill-wrap .ql-container.ql-snow,
+#blog-admin-editor .ql-container.ql-snow {
+  border: 0;
+  font-family: inherit;
+  font-size: 14px;
+  width: 100%;
+}
+
+#blog-admin-quill-wrap .ql-editor,
+#blog-admin-editor .ql-editor {
+  min-height: 320px;
+  line-height: 2;
+  direction: rtl;
+  text-align: right;
+}
+
+#blog-admin-quill-wrap .ql-editor.ql-blank::before,
+#blog-admin-editor .ql-editor.ql-blank::before {
+  font-style: normal;
+  color: #9ca3af;
+  right: 15px;
+  left: auto;
+}
+
+.form-row.field-body .flex-container,
+.form-row.field-body > div {
+  width: 100%;
+  max-width: 100%;
+  flex-wrap: wrap;
+}

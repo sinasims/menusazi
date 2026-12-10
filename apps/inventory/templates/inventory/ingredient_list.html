@@ -1,0 +1,93 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}مواد اولیه{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">مواد اولیه</h1>
+    <p class="mt-1 text-sm text-stone-500">موجودی، هشدارها و دستور پخت محصولات فروشگاه.</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a href="{% url 'inventory_report' %}" class="btn-outline">گزارش حرکتها</a>
+    <a href="{% url 'inventory_movement_create' %}" class="btn-outline">+ حرکت موجودی</a>
+    <a href="{% url 'inventory_ingredient_create' %}" class="btn-primary">+ ماده اولیه</a>
+  </div>
+</div>
+
+{% if low_stock_items %}
+<div class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+  <h2 class="text-sm font-black text-amber-800">⚠ هشدار موجودی کم</h2>
+  <p class="mt-1 text-xs text-amber-700">موجودی این مواد برابر یا کمتر از حد هشدار است.</p>
+  <div class="mt-3 flex flex-wrap gap-2">
+    {% for item in low_stock_items %}
+    <span class="badge bg-white text-amber-800">{{ item.name }} — {{ item.current_stock|fa_num }} {{ item.unit }}</span>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="card mt-6 overflow-x-auto">
+  <table class="w-full min-w-[640px]">
+    <thead class="bg-stone-50">
+      <tr>
+        <th class="table-th">ماده اولیه</th>
+        <th class="table-th">کد بارکد</th>
+        <th class="table-th">موجودی فعلی</th>
+        <th class="table-th">حد هشدار</th>
+        <th class="table-th">وضعیت</th>
+        <th class="table-th"></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-stone-100">
+      {% for item in ingredients %}
+      <tr>
+        <td class="table-td">
+          <p class="font-bold text-stone-800">{{ item.name }}</p>
+          <p class="text-xs text-stone-400">واحد: {{ item.unit }}</p>
+        </td>
+        <td class="table-td" dir="ltr">
+          <p class="text-xs font-bold text-stone-700">{{ item.barcode|default:'—' }}</p>
+        </td>
+        <td class="table-td font-black text-coffee-800">{{ item.current_stock|fa_num }} {{ item.unit }}</td>
+        <td class="table-td text-stone-500">{{ item.min_stock|fa_num }} {{ item.unit }}</td>
+        <td class="table-td">
+          {% if item.current_stock <= item.min_stock %}
+          <span class="badge bg-red-100 text-red-600">کم موجودی</span>
+          {% else %}
+          <span class="badge bg-emerald-100 text-emerald-700">موجودی کافی</span>
+          {% endif %}
+          {% if not item.is_active %}<span class="badge bg-stone-200 text-stone-500 mr-1">غیرفعال</span>{% endif %}
+        </td>
+        <td class="table-td">
+          <div class="flex flex-wrap justify-end gap-1">
+            <a href="{% url 'inventory_movement_create' %}?ingredient={{ item.pk }}" class="btn-ghost px-2 py-1 text-xs">+ ورودی</a>
+            <a href="{% url 'inventory_movement_create' %}?ingredient={{ item.pk }}&kind=waste" class="btn-ghost px-2 py-1 text-xs text-red-500">ضایعات</a>
+            <a href="{% url 'inventory_ingredient_edit' item.pk %}" class="btn-ghost px-2 py-1 text-xs">ویرایش</a>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5" class="px-4 py-12 text-center text-sm text-stone-400">
+          مادهای ثبت نشده است. <a href="{% url 'inventory_ingredient_create' %}" class="font-bold text-coffee-700 hover:underline">اولین ماده را اضافه کنید</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card mt-6 p-6">
+  <h2 class="font-black text-coffee-900">دستور پخت محصولات</h2>
+  <p class="mt-1 text-xs text-stone-500">محصولی را انتخاب کنید تا مواد مصرفی آن مشخص شود.</p>
+  <div class="mt-3 flex flex-wrap gap-2">
+    {% for product in products %}
+    <a href="{% url 'inventory_recipe_edit' product.pk %}" class="btn-ghost px-3 py-1.5 text-xs">{{ product.name }}</a>
+    {% empty %}
+    <span class="text-sm text-stone-400">ابتدا محصولی در منو ایجاد کنید.</span>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

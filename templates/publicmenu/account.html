@@ -1,0 +1,546 @@
+{% load static fa_extras l10n %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>حساب من — {{ store.name }}</title>
+  <meta name="description" content="حساب مشتری {{ name|default:'مشتری' }} در {{ store.name }} — تاریخچه سفارش‌ها و امتیاز وفاداری">
+  <meta name="theme-color" content="{{ theme.primary_color }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+  <link rel="stylesheet" href="{% static 'dist/output.css' %}">
+  <link rel="stylesheet" href="{% static 'src/menu-lux.css' %}?v=20261204m">
+  <link rel="stylesheet" href="{% static 'src/menu-account.css' %}?v=20261205d">
+  <style>
+    :root {
+      --brand: {{ theme.primary_color }};
+      --accent: {{ theme.accent_color }};
+    }
+  </style>
+</head>
+<body class="mlx-body antialiased">
+
+<!-- Icon sprite (SVG, no emoji) -->
+<svg class="mlx-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 8h13v7a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V8Z"/><path d="M17 9h2.5a2.5 2.5 0 0 1 0 5H17"/><path d="M7 3v2M11 2v3M15 3v2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+
+<div class="mlx-ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<!-- ============================ Store hero ============================ -->
+<header class="acc-hero">
+  <div class="acc-hero-media{% if not theme.cover and not store.cover %} acc-no-cover{% endif %}">
+    {% if theme.cover %}
+    <img src="{{ theme.cover.url }}" alt="" fetchpriority="high">
+    {% elif store.cover %}
+    <img src="{{ store.cover.url }}" alt="" fetchpriority="high">
+    {% endif %}
+  </div>
+  <div class="acc-hero-veil"></div>
+
+  <div class="acc-hero-inner">
+    {% if theme.logo %}
+    <img src="{{ theme.logo.url }}" alt="{{ store.name }}" class="acc-logo">
+    {% elif store.logo %}
+    <img src="{{ store.logo.url }}" alt="{{ store.name }}" class="acc-logo">
+    {% else %}
+    <span class="acc-logo-fallback"><svg class="mlx-icon"><use href="#i-cup"></use></svg></span>
+    {% endif %}
+
+    <div class="min-w-0">
+      <p class="acc-eyebrow">
+        <span>حساب مشتری · {{ BRAND_NAME }}</span>
+        {% if store.city %}<span>·</span><span>{{ store.city }}</span>{% endif %}
+        {% if open_now %}
+        <span class="mlx-status"><span class="mlx-dot"></span> باز است</span>
+        {% else %}
+        <span class="mlx-status is-closed"><span class="mlx-dot"></span> بسته است</span>
+        {% endif %}
+      </p>
+      <p class="acc-hero-title">{{ store.name }}</p>
+      <p class="acc-hero-sub">سفارش‌ها، امتیاز وفاداری و اطلاعات حساب شما در همین فروشگاه.</p>
+    </div>
+  </div>
+</header>
+
+<!-- ============================ Account ============================ -->
+<main class="acc-page acc-page--wide">
+
+  <!-- ---------------- top actions ---------------- -->
+  <div class="acc-top-actions mb-4">
+    <a class="acc-btn" href="{% url 'menu_page' slug=store.slug %}">
+      <svg class="mlx-icon mlx-icon--sm"><use href="#i-cup"></use></svg>
+      بازگشت به منو
+    </a>
+    <form method="post" action="{% url 'customer_logout' slug=store.slug %}">
+      {% csrf_token %}
+      <button type="submit" class="acc-btn acc-btn--ghost">خروج از حساب</button>
+    </form>
+  </div>
+
+  <!-- ---------------- profile ---------------- -->
+  <section class="acc-card mlx-glass">
+    <div class="acc-profile">
+      <span class="acc-avatar" aria-hidden="true">
+        {% if name %}{{ name|slice:":1" }}{% else %}<svg class="mlx-icon"><use href="#i-user"></use></svg>{% endif %}
+      </span>
+      <div class="min-w-0">
+        <h1 class="acc-name">{% if name %}{{ name }}{% else %}مشتری گرامی{% endif %}</h1>
+        <p class="acc-sub">
+          <bdi dir="ltr">{{ phone|fa_num }}</bdi>
+          {% if store.city %} · {{ store.city }}{% endif %}
+        </p>
+        <p class="acc-since">
+          {% if profile and profile.joined_at %}
+          عضویت از {{ profile.joined_at|jalali }}
+          {% elif since %}
+          ورود از {{ since|jalali }}
+          {% endif %}
+        </p>
+      </div>
+      {% if profile %}
+      <span class="acc-tier">{{ profile.get_tier_display }}</span>
+      {% endif %}
+    </div>
+
+    {% if profile %}
+    <div class="acc-stats">
+      <div class="acc-stat">
+        <b>{{ stats_orders_count|fa_num }}</b>
+        <span>تعداد سفارش</span>
+      </div>
+      <div class="acc-stat">
+        <b>{{ stats_total_spent|fa_int }}</b>
+        <span>مجموع خرید (تومان)</span>
+      </div>
+      <div class="acc-stat">
+        <b>{{ profile.points|fa_num }}</b>
+        <span>امتیاز وفاداری</span>
+      </div>
+      <div class="acc-stat">
+        <b>{{ profile.get_tier_display }}</b>
+        <span>سطح مشتری</span>
+      </div>
+    </div>
+    <p class="acc-note" style="text-align:right">
+      تعداد سفارش و مجموع خرید فقط سفارش‌های پرداخت‌شده یا در حال انجام (پذیرفته، آماده‌سازی، تحویل، تکمیل‌شده)
+      را شامل می‌شود؛ سفارش‌های در انتظار تأیید، رد شده، لغو شده یا بازپرداخت‌شده در این دو عدد شمرده نمی‌شوند.
+      تاریخچهٔ کامل سفارش‌ها در ادامه با همهٔ وضعیت‌ها نمایش داده می‌شود.
+    </p>
+    {% endif %}
+
+    <form method="post" action="{% url 'customer_update_name' slug=store.slug %}" class="acc-nameform">
+      {% csrf_token %}
+      <input class="input" type="text" name="name" value="{{ name }}" maxlength="120" placeholder="نام کامل شما" autocomplete="name">
+      <button type="submit" class="acc-btn">ذخیره نام</button>
+    </form>
+
+    {% if profile %}
+    <p class="acc-note" style="text-align:right">
+      نام شما در پروفایل همین فروشگاه ذخیره می‌شود و در قبض‌ها و پیامک‌ها هم نمایش داده می‌شود.
+      امتیاز و سطح وفاداری به‌صورت خودکار محاسبه می‌شود.
+    </p>
+    {% else %}
+    <p class="acc-hint">
+      هنوز پروفایل وفاداری برای شما ساخته نشده است؛ پس از اولین سفارش، امتیازها و سطح شما
+      به‌صورت خودکار در همین‌جا نمایش داده می‌شود.
+    </p>
+    {% endif %}
+
+    {% if profile and profile.birthday %}
+    <p class="acc-hint">
+      <svg class="mlx-icon mlx-icon--sm" style="vertical-align:-3px;color:var(--mlx-gold)"><use href="#i-spark"></use></svg>
+      تاریخ تولد شما {{ profile.birthday|jalali }} ثبت شده است.
+    </p>
+    {% endif %}
+  </section>
+
+  <!-- ---------------- saved addresses ---------------- -->
+  <div class="acc-section-head">
+    <h2>آدرس‌های من</h2>
+    <span class="acc-rule"></span>
+    {% if addresses %}<span class="acc-count acc-count--static">{{ addresses|length|fa_num }} آدرس</span>{% endif %}
+  </div>
+
+  {% if addresses %}
+  <div class="acc-address-list">
+    {% for a in addresses %}
+    <div class="acc-address{% if a.is_default %} is-default{% endif %}">
+      <div class="acc-address-body">
+        <p class="acc-address-label">
+          {{ a.label }}
+          {% if a.is_default %}<span class="acc-badge is-paid">پیش‌فرض</span>{% endif %}
+        </p>
+        <p class="acc-address-text">{{ a.address }}</p>
+      </div>
+      <div class="acc-address-actions">
+        {% if not a.is_default %}
+        <form method="post" action="{% url 'customer_address_default' slug=store.slug pk=a.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="acc-btn acc-btn--ghost acc-btn--xs">پیش‌فرض</button>
+        </form>
+        {% endif %}
+        <button type="button" class="acc-btn acc-btn--ghost acc-btn--xs" data-address-open="edit"
+                data-address-pk="{{ a.pk }}" data-address-label="{{ a.label }}" data-address-value="{{ a.address }}">ویرایش</button>
+        <form method="post" action="{% url 'customer_address_delete' slug=store.slug pk=a.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="acc-btn acc-btn--ghost acc-btn--xs acc-btn--danger">حذف</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="acc-hint">
+    هنوز آدرسی ذخیره نکرده‌اید. آدرس‌های ذخیره‌شده هنگام سفارش ارسالی به‌صورت خودکار در دسترس شما قرار می‌گیرند.
+  </p>
+  {% endif %}
+
+  <button type="button" class="acc-btn acc-address-add" data-address-open="add">+ افزودن آدرس</button>
+
+  <!-- ---------------- order history ---------------- -->
+  <div class="acc-section-head">
+    <h2>تاریخچه خرید</h2>
+    <span class="acc-rule"></span>
+    {% if orders %}<span class="acc-count" id="acc-order-count">{{ orders|length|fa_num }} سفارش</span>{% endif %}
+  </div>
+
+  <div class="acc-history-tools">
+    <input class="acc-input" type="search" id="acc-order-search" placeholder="جستجوی سفارش: شماره، کالا یا وضعیت…" autocomplete="off">
+    <div class="acc-history-filters">
+      <label class="acc-filter">
+        <span>وضعیت</span>
+        <select class="acc-input acc-select" id="acc-order-filter">
+          <option value="">همهٔ سفارش‌ها</option>
+        </select>
+      </label>
+      <label class="acc-filter">
+        <span>مرتب‌سازی</span>
+        <select class="acc-input acc-select" id="acc-order-sort">
+          <option value="new">جدیدترین</option>
+          <option value="old">قدیمی‌ترین</option>
+          <option value="price-desc">بیشترین مبلغ</option>
+          <option value="price-asc">کمترین مبلغ</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  {% if orders %}
+  <div id="acc-order-list">
+    {% for o in orders %}
+    <template class="acc-order-data" data-token="{{ o.token }}">
+      <p class="acc-order-items">
+        {% for item in o.items.all %}{{ item.product_name }} × {{ item.quantity|fa_num }}{% if not forloop.last %}، {% endif %}{% endfor %}
+      </p>
+    </template>
+    <a class="acc-order"
+       href="{% url 'orders_public_status' slug=store.slug token=o.token %}"
+       data-token="{{ o.token }}"
+       data-no="{{ o.display_number }}"
+       data-type="{{ o.get_order_type_display }}"
+       data-status="{{ o.get_status_display }}"
+       data-status-raw="{{ o.status }}"
+       data-created="{{ o.created_at|date:'c' }}"
+       data-total-raw="{{ o.total_amount|unlocalize }}"
+       data-payment-status="{{ o.payment_status }}"
+       data-payment-method="{{ o.get_payment_method_display }}"
+       data-table="{{ o.table.name|default:'' }}"
+       data-at="{{ o.created_at|jalali }} {{ o.created_at|jalali_time }}"
+       data-total="{{ o.total_amount|fa_int }}"
+       data-items="{{ o.items_amount|fa_int }}"
+       data-discount="{{ o.discount_amount|fa_int }}"
+       data-delivery="{{ o.delivery_fee|fa_int }}"
+       data-status-url="{% url 'orders_public_status' slug=store.slug token=o.token %}">
+      <div class="min-w-0">
+        <p class="acc-order-no">{{ o.display_number }}</p>
+        <p class="acc-order-meta">
+          {{ o.created_at|jalali }} · {{ o.created_at|jalali_time }} · {{ o.get_order_type_display }}
+          {% if o.table %} · میز {{ o.table.name }}{% endif %}
+        </p>
+        <p class="acc-order-items">
+          {% for item in o.items.all %}{{ item.product_name }} × {{ item.quantity|fa_num }}{% if not forloop.last %}، {% endif %}{% endfor %}
+        </p>
+      </div>
+      <div class="acc-order-side">
+        <span class="acc-badge{% if o.payment_status == 'paid' %} is-paid{% endif %}">{{ o.get_status_display }}</span>
+        <span class="acc-amount">{{ o.total_amount|fa_int }} <small>تومان</small></span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <section class="acc-card mlx-glass">
+    <p class="acc-empty">
+      <svg class="mlx-icon"><use href="#i-cup"></use></svg><br>
+      هنوز سفارشی با این شماره در {{ store.name }} ثبت نشده است.<br>
+      از <a href="{% url 'menu_page' slug=store.slug %}" style="color:var(--mlx-gold);font-weight:800">منو</a> شروع کنید.
+    </p>
+  </section>
+  {% endif %}
+
+  <!-- ---------------- actions ---------------- -->
+  <div class="acc-actions">
+    <form method="post" action="{% url 'customer_logout' slug=store.slug %}">
+      {% csrf_token %}
+      <button type="submit" class="acc-btn acc-btn--ghost">خروج از حساب</button>
+    </form>
+    <a class="acc-btn" href="{% url 'menu_page' slug=store.slug %}">
+      <svg class="mlx-icon mlx-icon--sm"><use href="#i-cup"></use></svg>
+      بازگشت به منو
+    </a>
+  </div>
+
+  <p class="acc-note">
+    این حساب فقط برای همین منو است و دسترسی به پنل مدیریت ایجاد نمی‌کند.
+  </p>
+</main>
+
+<!-- ============================ Order detail modal ============================ -->
+<div id="order-modal" class="mlx-modal" role="dialog" aria-modal="true" aria-labelledby="om-title" hidden>
+  <div class="mlx-modal-backdrop" data-order-close aria-hidden="true"></div>
+  <div class="mlx-modal-panel">
+    <button type="button" class="mlx-iconbtn mlx-modal-close" data-order-close aria-label="بستن جزئیات سفارش">
+      <svg class="mlx-icon"><use href="#i-close"></use></svg>
+    </button>
+    <div class="mlx-modal-info">
+      <div class="acc-order-modal-head">
+        <div class="min-w-0">
+          <h2 id="om-title" class="acc-order-modal-title">—</h2>
+          <p class="acc-order-meta" id="om-meta">—</p>
+        </div>
+        <span class="acc-badge" id="om-status">—</span>
+      </div>
+      <div id="om-items" class="acc-order-items"></div>
+      <div class="acc-order-totals">
+        <div class="acc-order-totals-row"><span>مبلغ اقلام</span><b id="om-items-amount">—</b></div>
+        <div class="acc-order-totals-row" id="om-discount-row" hidden><span>تخفیف</span><b id="om-discount">—</b></div>
+        <div class="acc-order-totals-row" id="om-delivery-row" hidden><span>هزینه ارسال</span><b id="om-delivery">—</b></div>
+        <div class="acc-order-totals-row acc-order-totals-grand"><span>جمع کل</span><b id="om-total">—</b></div>
+      </div>
+      <p class="acc-order-history" id="om-history">—</p>
+      <div class="acc-links">
+        <a id="om-full" href="#" target="_blank" rel="noopener">جزئیات کامل سفارش</a>
+        <a id="om-review" href="#" target="_blank" rel="noopener" class="hidden">⭐ ثبت نظر دربارهٔ این سفارش</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ Address modal ============================ -->
+<div id="address-modal" class="mlx-modal" role="dialog" aria-modal="true" aria-labelledby="am-title" hidden>
+  <div class="mlx-modal-backdrop" data-address-close aria-hidden="true"></div>
+  <div class="mlx-modal-panel">
+    <button type="button" class="mlx-iconbtn mlx-modal-close" data-address-close aria-label="بستن فرم آدرس">
+      <svg class="mlx-icon"><use href="#i-close"></use></svg>
+    </button>
+    <div class="mlx-modal-info">
+      <div class="acc-order-modal-head">
+        <div class="min-w-0">
+          <h2 id="am-title" class="acc-order-modal-title">—</h2>
+          <p class="acc-order-meta" id="am-meta">—</p>
+        </div>
+      </div>
+      <form id="address-form" method="post" class="grid" data-address-add="{% url 'customer_address_add' slug=store.slug %}" data-address-edit-base="/m/{{ store.slug }}/account/address/">
+        {% csrf_token %}
+        <div class="mlx-field">
+          <label for="am-label">برچسب</label>
+          <input id="am-label" class="input" name="label" maxlength="60" placeholder="مثلاً خانه، محل کار">
+        </div>
+        <div class="mlx-field">
+          <label for="am-address">آدرس کامل</label>
+          <textarea id="am-address" class="input" name="address" rows="2" maxlength="500" placeholder="آدرس کامل تحویل"></textarea>
+        </div>
+        <p id="address-message" class="hidden rounded-xl px-3 py-2 text-xs font-bold"></p>
+        <button type="submit" id="save-address" class="acc-btn">ذخیره آدرس</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<footer class="acc-foot">
+  <span>© {% now "Y" as current_year %}{{ current_year|fa_num }} {{ store.name }}{% if store.city %} · {{ store.city }}{% endif %}</span>
+  <a href="{% url 'core:home' %}">ساخته‌شده با {{ BRAND_NAME }}</a>
+</footer>
+
+<script>
+  (function () {
+    'use strict';
+    var modal = document.getElementById('order-modal');
+    if (!modal) { return; }
+
+    function closeOrder() {
+      modal.hidden = true;
+      modal.setAttribute('aria-hidden', 'true');
+    }
+    function faDigits(s) {
+      return String(s).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[+d]; });
+    }
+    function faToEn(s) {
+      return String(s).replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+                      .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
+    }
+    function fillTotals(rowId, textId, value) {
+      var row = document.getElementById(rowId);
+      var el = document.getElementById(textId);
+      if (!row || !el) { return; }
+      var amount = parseFloat(faToEn(String(value || '').replace(/[^۰-۹٠-٩.]/g, '')));
+      var hasValue = isFinite(amount) && amount > 0;
+      row.hidden = !hasValue;
+      el.textContent = hasValue ? value + ' تومان' : '—';
+    }
+    function openOrder(card) {
+      var itemsEl = document.getElementById('om-items');
+      var tpl = document.querySelector('template.acc-order-data[data-token="' + card.dataset.token + '"]');
+      if (tpl) { itemsEl.innerHTML = tpl.innerHTML; }
+      document.getElementById('om-title').textContent = card.dataset.no;
+      document.getElementById('om-status').textContent = card.dataset.status;
+      document.getElementById('om-status').className = 'acc-badge' + (card.dataset.paymentStatus === 'paid' ? ' is-paid' : '');
+      document.getElementById('om-meta').textContent = card.dataset.at + ' — ' + card.dataset.type + (card.dataset.table ? ' · میز ' + card.dataset.table : '');
+      document.getElementById('om-history').textContent = 'پرداخت: ' + (card.dataset.paymentMethod || '—');
+      fillTotals('om-discount-row', 'om-discount', card.dataset.discount);
+      fillTotals('om-delivery-row', 'om-delivery', card.dataset.delivery);
+      document.getElementById('om-items-amount').textContent = (card.dataset.items || '—') + ' تومان';
+      document.getElementById('om-total').textContent = (card.dataset.total || '—') + ' تومان';
+      var full = document.getElementById('om-full');
+      full.setAttribute('href', card.dataset.statusUrl || '#');
+      var review = document.getElementById('om-review');
+      if (review) {
+        var finished = ['ready', 'completed'].indexOf(String(card.dataset.statusRaw || '')) !== -1;
+        review.classList.toggle('hidden', !finished);
+        review.href = (card.dataset.statusUrl || '#') + '#review';
+      }
+      modal.hidden = false;
+      modal.removeAttribute('aria-hidden');
+    }
+
+    function closeAddressModal() {
+      var am = document.getElementById('address-modal');
+      if (!am) { return; }
+      am.hidden = true;
+      am.setAttribute('aria-hidden', 'true');
+      var f = document.getElementById('address-form');
+      if (f) { f.action = f.getAttribute('data-address-add'); }
+      document.getElementById('am-title').textContent = '—';
+      document.getElementById('am-label').value = '';
+      document.getElementById('am-address').value = '';
+      var msg = document.getElementById('address-message');
+      msg.textContent = '';
+      msg.classList.add('hidden');
+    }
+    function openAddressModal(btn) {
+      var am = document.getElementById('address-modal');
+      if (!am) { return; }
+      var mode = btn.getAttribute('data-address-open');
+      document.getElementById('am-title').textContent = mode === 'edit' ? 'ویرایش آدرس' : 'ذخیره آدرس';
+      document.getElementById('am-label').value = btn.getAttribute('data-address-label') || '';
+      document.getElementById('am-address').value = btn.getAttribute('data-address-value') || '';
+      var f = document.getElementById('address-form');
+      if (mode === 'edit') {
+        f.action = f.getAttribute('data-address-edit-base') + btn.getAttribute('data-address-pk') + '/edit/';
+      } else {
+        f.action = f.getAttribute('data-address-add');
+      }
+      var msg = document.getElementById('address-message');
+      msg.textContent = '';
+      msg.classList.remove('hidden');
+      am.hidden = false;
+      am.removeAttribute('aria-hidden');
+    }
+
+    document.addEventListener('click', function (e) {
+      var am = document.getElementById('address-modal');
+      if (am && !am.hidden) {
+        if (e.target.closest && e.target.closest('[data-address-close]')) { e.preventDefault(); closeAddressModal(); return; }
+      }
+      if (modal && !modal.hidden) {
+        if (e.target.closest && e.target.closest('[data-order-close]')) { e.preventDefault(); closeOrder(); return; }
+      }
+      var card = e.target && e.target.closest ? e.target.closest('.acc-order') : null;
+      if (card) { e.preventDefault(); openOrder(card); return; }
+      var addrBtn = e.target && e.target.closest ? e.target.closest('[data-address-open]') : null;
+      if (addrBtn) { e.preventDefault(); openAddressModal(addrBtn); }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      var am = document.getElementById('address-modal');
+      if (e.key === 'Escape') {
+        if (am && !am.hidden) { closeAddressModal(); return; }
+        if (modal && !modal.hidden) { closeOrder(); }
+      }
+    });
+
+    // ---- history: search + status filter + sorting, all client-side ----
+    var search = document.getElementById('acc-order-search');
+    var filter = document.getElementById('acc-order-filter');
+    var sortSel = document.getElementById('acc-order-sort');
+    var count = document.getElementById('acc-order-count');
+    var list = document.getElementById('acc-order-list');
+
+    // Build the status options from the cards actually present, so the
+    // filter never offers an empty status.
+    if (filter) {
+      var seen = {};
+      Array.prototype.forEach.call(document.querySelectorAll('.acc-order'), function (card) {
+        var raw = card.dataset.statusRaw;
+        if (raw && !seen[raw]) {
+          seen[raw] = card.dataset.status || raw;
+          var opt = document.createElement('option');
+          opt.value = raw;
+          opt.textContent = seen[raw];
+          filter.appendChild(opt);
+        }
+      });
+    }
+
+    function applyHistory() {
+      if (!list) { return; }
+      var q = search ? (search.value || '').trim().toLowerCase() : '';
+      var want = filter ? filter.value : '';
+      var mode = sortSel ? sortSel.value : 'new';
+      var cards = Array.prototype.slice.call(list.querySelectorAll('.acc-order'));
+
+      // Sort first (DOM order), then show/hide — keeps the visible order
+      // correct without re-sorting hidden cards on every keystroke.
+      cards.sort(function (a, b) {
+        switch (mode) {
+          case 'old':
+            return a.dataset.created < b.dataset.created ? -1 : 1;
+          case 'price-desc':
+            return (+b.dataset.totalRaw || 0) - (+a.dataset.totalRaw || 0);
+          case 'price-asc':
+            return (+a.dataset.totalRaw || 0) - (+b.dataset.totalRaw || 0);
+          default:
+            return a.dataset.created < b.dataset.created ? 1 : -1;
+        }
+      });
+
+      var visible = 0;
+      cards.forEach(function (card) {
+        var hitQ = !q || (card.textContent || '').toLowerCase().indexOf(q) !== -1;
+        var hitS = !want || card.dataset.statusRaw === want;
+        var hit = hitQ && hitS;
+        card.classList.toggle('acc-order--hidden', !hit);
+        if (hit) { visible++; }
+        list.appendChild(card); // re-append in sorted order
+      });
+
+      if (count) {
+        count.textContent = faDigits(visible) + ' سفارش';
+      }
+    }
+
+    if (search) { search.addEventListener('input', applyHistory); }
+    if (filter) { filter.addEventListener('change', applyHistory); }
+    if (sortSel) { sortSel.addEventListener('change', applyHistory); }
+    applyHistory();
+  })();
+</script>
+
+</body>
+</html>

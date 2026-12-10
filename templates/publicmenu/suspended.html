@@ -1,0 +1,21 @@
+{% load static %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ store.name }} — {{ BRAND_NAME }}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+  <link rel="stylesheet" href="{% static 'dist/output.css' %}">
+</head>
+<body class="grid min-h-screen place-items-center bg-stone-50 px-4 text-stone-700">
+  <div class="max-w-md text-center">
+    <span class="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-coffee-100 text-3xl">⏸</span>
+    <h1 class="mt-5 text-2xl font-black text-coffee-950">منوی {{ store.name }} موقتاً در دسترس نیست</h1>
+    <p class="mt-3 text-sm leading-7 text-stone-500">
+      این فروشگاه به‌صورت موقت معلق شده است. اگر صاحب فروشگاه هستید،
+      برای رفع معلقیت با پشتیبانی {{ BRAND_NAME }} تماس بگیرید.
+    </p>
+    <a href="{% url 'core:home' %}" class="btn-outline mt-6">بازگشت به {{ BRAND_NAME }}</a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{% extends 'platform/base.html' %}
+{% load fa_extras %}
+
+{% block title %}دامنه‌ها{% endblock %}
+{% block header %}دامنه‌های اختصاصی{% endblock %}
+
+{% block content %}
+<p class="text-sm text-stone-500">
+  دامنه‌های ثبت‌شده توسط فروشگاه‌ها؛ تأیید دستی برای زمان‌هایی است که استعلام DNS در دسترس نیست.
+</p>
+
+<div class="card mt-4 overflow-x-auto">
+  <table class="w-full min-w-[640px]">
+    <thead class="bg-stone-50">
+      <tr>
+        <th class="table-th">دامنه</th>
+        <th class="table-th">فروشگاه</th>
+        <th class="table-th">وضعیت</th>
+        <th class="table-th">تاریخ ثبت</th>
+        <th class="table-th"></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-stone-100">
+      {% for d in domains %}
+      <tr class="hover:bg-stone-50">
+        <td class="table-td font-bold" dir="ltr">{{ d.domain }}</td>
+        <td class="table-td">
+          <a href="{% url 'platform_store_detail' d.store.pk %}" class="font-bold text-coffee-700 hover:underline">
+            {{ d.store.name }}
+          </a>
+        </td>
+        <td class="table-td">
+          {% if d.verified_at %}
+          <span class="badge bg-emerald-100 text-emerald-700">✓ تأییدشده {{ d.verified_at|jalali }}</span>
+          {% else %}
+          <span class="badge bg-gold-300/40 text-gold-700">در انتظار تأیید</span>
+          {% endif %}
+        </td>
+        <td class="table-td text-stone-500">{{ d.created_at|jalali }}</td>
+        <td class="table-td text-left">
+          {% if not d.verified_at %}
+          <form method="post" action="{% url 'platform_domain_verify' d.pk %}">{% csrf_token %}
+            <button class="btn-outline px-3 py-1.5 text-xs">تأیید دستی</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="px-4 py-10 text-center text-sm text-stone-400">دامنه‌ای ثبت نشده است.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

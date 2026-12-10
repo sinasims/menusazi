@@ -1,0 +1,191 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}اشتراک و پرداخت{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">اشتراک و پرداخت</h1>
+    <p class="mt-1 text-sm text-stone-500">پلن فعلی، صورتحساب‌ها و تاریخچه پرداخت.</p>
+  </div>
+  {% if not merchant_configured %}
+  <span class="badge bg-gold-300/40 text-gold-700">درگاه زرین‌پال در حالت {{ zp_mode }} است</span>
+  {% endif %}
+</div>
+
+<!-- current subscription -->
+<div class="card mt-6 p-6">
+  {% if subscription %}
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <p class="text-sm text-stone-500">پلن فعلی</p>
+      <p class="mt-1 text-2xl font-black text-coffee-950">{{ subscription.plan.name }}</p>
+      <p class="mt-2 text-sm text-stone-600">
+        <span class="badge {% if subscription.is_current %}bg-emerald-100 text-emerald-700{% else %}bg-red-100 text-red-600{% endif %}">
+          {{ subscription.get_status_display }}
+        </span>
+        <span class="mr-2">اعتبار تا <b>{{ subscription.expires_at|jalali }}</b></span>
+      </p>
+    </div>
+    <div class="text-left">
+      <p class="text-sm text-stone-500">مبلغ</p>
+      <p class="text-2xl font-black text-coffee-900">
+        {% if subscription.plan.price == 0 %}رایگان{% else %}{{ subscription.plan.price|fa_int }} تومان{% endif %}
+      </p>
+    </div>
+  </div>
+
+  {% if subscription.plan.is_trial %}
+  <div class="mt-4 rounded-xl bg-gold-300/20 px-4 py-3 text-sm leading-7 text-gold-700">
+    🎁 شما در دوره آزمایشی هستید؛ برای ادامه فعالیت، یکی از پلن‌های زیر را انتخاب کنید.
+  </div>
+  {% endif %}
+
+  <!-- SMS quota included in this subscription -->
+  <div class="mt-4 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-sm font-bold text-coffee-900">📱 سهمیه پیامک اشتراک</p>
+        <p class="mt-1 text-xs text-stone-500">
+          {{ subscription.sms_quota_used|fa_num }} از {{ subscription.sms_quota_total|fa_num }} پیامک مصرف شده
+          · {{ subscription.sms_quota_remaining|fa_num }} باقی مانده
+        </p>
+      </div>
+      <a href="{% url 'notification_settings' %}" class="btn-outline">تنظیمات اعلانها</a>
+    </div>
+    {% if subscription.sms_quota_total %}
+    <div class="mt-3 h-2 overflow-hidden rounded-full bg-stone-200">
+      <div class="h-full rounded-full bg-coffee-600" style="width: {% widthratio subscription.sms_quota_remaining subscription.sms_quota_total 100 %}%"></div>
+    </div>
+    {% endif %}
+    {% if subscription.sms_quota_total and subscription.sms_quota_remaining <= 10 %}
+    <p class="mt-2 text-xs font-bold text-red-600">سهمیه پیامک رو به اتمام است؛ برای افزایش سهمیه، پلن خود را ارتقا دهید.</p>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+    هیچ اشتراک فعالی ندارید؛ منوی شما ممکن است به‌زودی غیرفعال شود.
+  </div>
+  {% endif %}
+</div>
+
+<!-- plans -->
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  {% for plan in plans %}
+  {% if not plan.is_trial %}
+  <div class="card relative flex flex-col p-6 {% if plan.slug == 'monthly' %}border-2 border-gold-400 shadow-lift{% endif %}">
+    {% if plan.slug == 'monthly' %}
+    <span class="absolute -top-3 right-6 badge bg-gold-500 text-white">محبوب‌ترین</span>
+    {% endif %}
+    <h3 class="font-black text-coffee-900">{{ plan.name }}</h3>
+    {% if plan.slug == selected_plan_slug %}
+    <span class="absolute -top-3 left-6 badge bg-coffee-900 text-white">پلن انتخابی شما</span>
+    {% endif %}
+    <p class="mt-1 min-h-10 text-xs leading-6 text-stone-500">{{ plan.description }}</p>
+    <p class="mt-3">
+      <span class="text-3xl font-black text-coffee-950">{{ plan.price|fa_int }}</span>
+      <span class="text-xs text-stone-500">تومان / {% if plan.duration_days >= 365 %}سالانه{% else %}ماهانه{% endif %}</span>
+    </p>
+    <ul class="mt-4 flex-1 space-y-2.5 text-xs leading-6 text-stone-600">
+      {% for item in plan.features %}
+      <li class="flex gap-2">
+        <span class="text-emerald-500">✓</span> {{ item }}
+      </li>
+      {% endfor %}
+    </ul>
+    <form method="post" action="{% url 'billing_start' %}" class="mt-5">{% csrf_token %}
+      <input type="hidden" name="plan_id" value="{{ plan.pk }}">
+      <button type="submit" class="{% if plan.slug == 'monthly' %}btn-accent{% else %}btn-outline{% endif %} w-full">
+        {% if subscription.plan.pk == plan.pk and subscription.is_current %}تمدید این پلن{% else %}پرداخت و فعال‌سازی{% endif %}
+      </button>
+    </form>
+  </div>
+  {% endif %}
+  {% endfor %}
+</div>
+<p class="mt-4 text-center text-xs text-stone-400">پرداخت امن از طریق درگاه زرین‌پال · اشتراک بلافاصله پس از پرداخت فعال می‌شود</p>
+
+<!-- invoices -->
+<div class="card mt-8 overflow-hidden">
+  <div class="overflow-x-auto">
+  <div class="border-b border-stone-100 px-6 py-4">
+    <h2 class="font-black text-coffee-900">صورتحساب‌ها</h2>
+  </div>
+  <table class="w-full">
+    <thead class="bg-stone-50">
+      <tr>
+        <th class="table-th">شماره</th>
+        <th class="table-th">پلن</th>
+        <th class="table-th">مبلغ</th>
+        <th class="table-th">وضعیت</th>
+        <th class="table-th">تاریخ</th>
+        <th class="table-th"></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-stone-100">
+      {% for inv in invoices %}
+      <tr>
+        <td class="table-td font-bold" dir="ltr">{{ inv.number }}</td>
+        <td class="table-td">{{ inv.plan.name }}</td>
+        <td class="table-td font-black text-coffee-800">{{ inv.amount|fa_int }} <span class="text-xs font-normal text-stone-400">تومان</span></td>
+        <td class="table-td">
+          <span class="badge {% if inv.status == 'paid' %}bg-emerald-100 text-emerald-700{% elif inv.status == 'pending' %}bg-gold-300/40 text-gold-700{% else %}bg-red-100 text-red-600{% endif %}">
+            {{ inv.get_status_display }}
+          </span>
+        </td>
+        <td class="table-td text-stone-500">{{ inv.created_at|jalali }}</td>
+        <td class="table-td text-left">
+          <a href="{% url 'billing_receipt' inv.pk %}" class="btn-ghost px-2 py-1 text-xs">جزئیات</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="px-6 py-8 text-center text-sm text-stone-400">هنوز صورتحسابی ثبت نشده است.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+</div>
+
+{% if attempts %}
+<div class="card mt-6 overflow-hidden">
+  <div class="overflow-x-auto">
+  <div class="border-b border-stone-100 px-6 py-4">
+    <h2 class="font-black text-coffee-900">تلاش‌های پرداخت</h2>
+  </div>
+  <table class="w-full">
+    <thead class="bg-stone-50">
+      <tr>
+        <th class="table-th">تاریخ</th>
+        <th class="table-th">مبلغ</th>
+        <th class="table-th">وضعیت</th>
+        <th class="table-th">شماره تراکنش</th>
+        <th class="table-th"></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-stone-100">
+      {% for a in attempts %}
+      <tr>
+        <td class="table-td text-stone-500">{{ a.created_at|jalali_time }}</td>
+        <td class="table-td">{{ a.amount|fa_int }}</td>
+        <td class="table-td">
+          <span class="badge {% if a.status == 'success' %}bg-emerald-100 text-emerald-700{% elif a.status == 'unknown' %}bg-gold-300/40 text-gold-700{% elif a.status == 'failed' %}bg-red-100 text-red-600{% else %}bg-stone-200 text-stone-600{% endif %}">
+            {{ a.get_status_display }}
+          </span>
+        </td>
+        <td class="table-td text-xs" dir="ltr">{{ a.ref_id|default:'—' }}</td>
+        <td class="table-td text-left">
+          {% if a.authority and a.status != 'success' %}
+          <form method="post" action="{% url 'billing_recheck' a.pk %}">{% csrf_token %}
+            <button type="submit" class="btn-ghost px-2 py-1 text-xs">🔎 بررسی مجدد</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+</div>
+{% endif %}
+{% endblock %}

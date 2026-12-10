@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Coffee cup silhouette, filled with brand brown #6d4031 -->
+  <path fill="#6d4031" d="M6 8h20a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-16a2 2 0 0 1 2-2zm0 2v16h20V10H6zm5 3v8h2v-8h-2zm4 0v8h2v-8h-2zm4 0v8h2v-8h-2z"/>
+  <!-- Handle -->
+  <path fill="#6d4031" d="M24 12a4 4 0 0 0-4 4v4a4 4 0 1 0 8 0v-4a4 4 0 0 0-4-4z"/>
+  <!-- Steam lines -->
+  <path fill="none" stroke="#6d4031" stroke-width="1.5" stroke-linecap="round"
+        d="M10 6c0-2 2-3 4-3s4 1 4 3M16 5c0-2 2-3 4-3s4 1 4 3"/>
+</svg>

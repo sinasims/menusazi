@@ -1,0 +1,49 @@
+{% load fa_extras %}
+{% if page_obj.paginator.num_pages > 1 or per_page_choices %}
+{% with nav_id=nav_id|default:'pager' %}
+<nav {% if nav_id %}id="{{ nav_id }}"{% endif %} class="mt-5 flex flex-wrap items-center justify-between gap-3" aria-label="صفحهبندی">
+  <div class="flex flex-wrap items-center gap-3">
+    <p class="text-xs font-bold text-stone-500">
+      صفحهٔ {{ page_obj.number|fa_num }} از {{ page_obj.paginator.num_pages|fa_num }}
+      · {{ page_obj.paginator.count|fa_num }} مورد
+    </p>
+    {% if per_page_choices %}
+    <form method="get" class="flex items-center gap-2 text-xs">
+      {% for key, values in request.GET.lists %}
+        {% if key != 'per_page' and key != 'page' %}
+          {% for value in values %}
+          <input type="hidden" name="{{ key }}" value="{{ value }}">
+          {% endfor %}
+        {% endif %}
+      {% endfor %}
+      <label for="per-page-select-{{ nav_id }}" class="font-bold text-stone-500">در هر صفحه</label>
+      <select id="per-page-select-{{ nav_id }}" name="per_page" class="input !w-auto !px-2 !py-1.5 text-xs" data-submit-on-change>
+        {% for size in per_page_choices %}
+        <option value="{{ size }}" {% if per_page == size %}selected{% endif %}>{{ size|fa_num }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    {% endif %}
+  </div>
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="flex flex-wrap items-center gap-1">
+    {% if page_obj.has_previous %}
+    <a href="{% querystring page=page_obj.previous_page_number %}" class="btn-ghost px-3 py-1.5 text-xs" aria-label="صفحه قبل">← قبلی</a>
+    {% endif %}
+    {% for p in page_links %}
+      {% if p == None %}
+      <span class="px-2 text-xs text-stone-400">…</span>
+      {% elif p == page_obj.number %}
+      <span class="grid h-8 min-w-8 place-items-center rounded-lg bg-coffee-900 px-2 text-xs font-black text-white shadow-soft" aria-current="page">{{ p|fa_num }}</span>
+      {% else %}
+      <a href="{% querystring page=p %}" class="grid h-8 min-w-8 place-items-center rounded-lg px-2 text-xs font-bold text-stone-600 hover:bg-coffee-100">{{ p|fa_num }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+    <a href="{% querystring page=page_obj.next_page_number %}" class="btn-ghost px-3 py-1.5 text-xs" aria-label="صفحه بعد">بعدی →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</nav>
+{% endwith %}
+{% endif %}

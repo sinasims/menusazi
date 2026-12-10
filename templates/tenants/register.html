@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}ثبت‌نام کافه — {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl px-4 py-12 sm:px-6">
+  <!-- steps -->
+  <ol class="flex items-center justify-center gap-2 text-xs font-bold sm:gap-4">
+    <li class="flex items-center gap-2 {% if step == 1 %}text-coffee-900{% else %}text-emerald-600{% endif %}">
+      <span class="grid h-7 w-7 place-items-center rounded-full {% if step == 1 %}bg-coffee-900 text-white{% else %}bg-emerald-500 text-white{% endif %}">
+        {% if step == 1 %}۱{% else %}✓{% endif %}
+      </span>
+      تأیید شماره
+    </li>
+    <li class="h-px w-8 bg-stone-200 sm:w-16"></li>
+    <li class="flex items-center gap-2 text-coffee-900">
+      <span class="grid h-7 w-7 place-items-center rounded-full bg-coffee-900 text-white">۲</span>
+      ساخت فروشگاه
+    </li>
+  </ol>
+
+  <div class="card mt-8 p-6 sm:p-8">
+    <h1 class="text-2xl font-black text-coffee-950">فروشگاه خود را بسازید</h1>
+    <p class="mt-2 text-sm leading-7 text-stone-500">
+      چند دقیقه وقت کافی است؛ بلافاصله بعد از ثبت، ۱۴ روز پلن آزمایشی فعال می‌شود
+      و منوی شما آماده پر شدن است.
+    </p>
+
+    {% if form.non_field_errors %}
+    <div class="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+      {{ form.non_field_errors.0 }}
+    </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="mt-6 grid gap-5 sm:grid-cols-2">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.GET.next }}">
+
+      <div class="sm:col-span-2">
+        <label class="label" for="{{ form.name.id_for_label }}">نام فروشگاه *</label>
+        {{ form.name }}
+        {% if form.name.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ form.name.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div>
+        <label class="label" for="{{ form.slug.id_for_label }}">نامک (زیردامنه) *</label>
+        {{ form.slug }}
+        <p class="mt-1.5 text-xs leading-6 text-stone-400">
+          فقط حروف انگلیسی کوچک و عدد؛ مثل <bdi class="font-bold">rosta</bdi> →
+          <bdi class="font-bold" dir="ltr">rosta.{{ request.get_host }}</bdi>
+        </p>
+        {% if form.slug.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ form.slug.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div>
+        <label class="label" for="{{ form.business_type.id_for_label }}">نوع کسب‌وکار *</label>
+        {{ form.business_type }}
+      </div>
+
+      <div>
+        <label class="label" for="{{ form.phone.id_for_label }}">تلفن فروشگاه *</label>
+        {{ form.phone }}
+        {% if form.phone.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ form.phone.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div>
+        <label class="label" for="{{ form.city.id_for_label }}">شهر</label>
+        {{ form.city }}
+      </div>
+
+      <div class="sm:col-span-2">
+        <label class="label" for="{{ form.address.id_for_label }}">آدرس</label>
+        {{ form.address }}
+      </div>
+
+      <div class="sm:col-span-2">
+        <label class="label" for="{{ form.description.id_for_label }}">درباره فروشگاه</label>
+        {{ form.description }}
+      </div>
+
+      <div>
+        <label class="label" for="{{ form.logo.id_for_label }}">لوگو (اختیاری)</label>
+        {{ form.logo }}
+      </div>
+
+      <div class="sm:col-span-2">
+        <button type="submit" class="btn-accent w-full py-3">ساخت فروشگاه و فعال‌سازی پلن آزمایشی</button>
+      </div>
+    </form>
+  </div>
+
+  <p class="mt-6 flex items-center justify-center gap-3 text-sm text-stone-500">
+    حساب کاربری شما: <span class="font-black text-coffee-800">{{ request.user.phone }}</span>
+    <form method="post" action="{% url 'auth_logout' %}">{% csrf_token %}
+      <button type="submit" class="font-semibold text-stone-400 hover:text-red-500">خروج</button>
+    </form>
+  </p>
+</div>
+{% endblock %}

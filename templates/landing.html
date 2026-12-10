@@ -1,0 +1,299 @@
+{% extends 'base.html' %}
+{% load static fa_extras %}
+
+{% block title %}{{ BRAND_NAME }} — منوی دیجیتال و سامانه مدیریت کافه و رستوران{% endblock %}
+
+{% block content %}
+<!-- ============================== Hero ============================== -->
+<section class="relative overflow-hidden bg-gradient-to-b from-coffee-50 to-white">
+  <div class="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-gold-300/30 blur-3xl"></div>
+  <div class="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-coffee-200/50 blur-3xl"></div>
+
+  <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
+    <div class="animate-fade-up">
+      <span class="badge bg-coffee-100 text-coffee-800">{{ landing_copy.badge }}</span>
+      <h1 class="mt-4 text-4xl font-black leading-tight text-coffee-950 sm:text-5xl lg:text-6xl">
+        {{ landing_copy.title_prefix }}
+        <span class="relative inline-block text-gold-600">
+          {{ landing_copy.title_highlight }}
+          <svg class="absolute -bottom-2 right-0 w-full" height="12" viewBox="0 0 200 12" fill="none">
+            <path d="M2 9C60 3 140 3 198 8" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        </span>
+       {{ landing_copy.title_suffix }}
+      </h1>
+      <p class="mt-6 max-w-xl text-lg leading-8 text-stone-600">
+        {{ landing_copy.subtitle }}
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a href="{% url 'register_start' %}" class="btn-accent px-7 py-3 text-base">همین حالا منوی من را بساز</a>
+        <a href="#demo" class="btn-outline px-7 py-3 text-base">دیدن نمونه منو</a>
+      </div>
+
+      <dl class="mt-10 grid max-w-lg grid-cols-3 gap-6 border-t border-coffee-100 pt-6">
+        <div>
+          <dt class="text-2xl font-black text-coffee-900">{{ featured_stores|length|fa_num }}+</dt>
+          <dd class="mt-1 text-xs text-stone-500">فروشگاه فعال</dd>
+        </div>
+        <div>
+          <dt class="text-2xl font-black text-coffee-900">۳۰ ثانیه</dt>
+          <dd class="mt-1 text-xs text-stone-500">تا ساخت کد QR</dd>
+        </div>
+        <div>
+          <dt class="text-2xl font-black text-coffee-900">۲۴/۷</dt>
+          <dd class="mt-1 text-xs text-stone-500">منوی همیشه در دسترس</dd>
+        </div>
+      </dl>
+    </div>
+
+    <!-- Phone mockup -->
+    <div class="relative mx-auto w-full max-w-sm animate-fade-up">
+      <div class="absolute inset-0 -m-6 rounded-[3rem] bg-gradient-to-tr from-coffee-200 via-gold-300/40 to-coffee-100 blur-2xl"></div>
+      <div class="relative overflow-hidden rounded-[2.5rem] border-8 border-coffee-950 bg-white shadow-lift">
+        <div class="flex items-center justify-between bg-coffee-950 px-5 py-2 text-[10px] text-stone-300">
+          <span>۹:۴۱</span><span>{{ BRAND_NAME_LATIN }}</span>
+        </div>
+        <div class="bg-gradient-to-br from-coffee-700 to-coffee-900 px-5 pb-6 pt-4 text-white">
+          <div class="flex items-center gap-3">
+            <span class="grid h-11 w-11 place-items-center rounded-xl bg-white/15 text-xl">☕</span>
+            <div>
+              <p class="text-sm font-black">کافه رُستا</p>
+              <p class="text-[11px] text-coffee-200">تهران · باز است</p>
+            </div>
+          </div>
+          <div class="mt-4 flex gap-1.5 text-[11px]">
+            <span class="rounded-full bg-white/95 px-3 py-1 font-bold text-coffee-900">قهوه</span>
+            <span class="rounded-full bg-white/15 px-3 py-1">سرد</span>
+            <span class="rounded-full bg-white/15 px-3 py-1">دسر</span>
+          </div>
+        </div>
+        <div class="divide-y divide-stone-100 px-4">
+          <div class="flex items-center justify-between py-3">
+            <div>
+              <p class="text-xs font-bold text-stone-800">اسپرسو</p>
+              <p class="text-[10px] text-stone-400">عربیکای برزیل با کرمای متراکم</p>
+            </div>
+            <span class="text-[11px] font-black text-coffee-800">۹۵٬۰۰۰ تومان</span>
+          </div>
+          <div class="flex items-center justify-between py-3">
+            <div>
+              <p class="text-xs font-bold text-stone-800">آیس لاته</p>
+              <p class="text-[10px] text-stone-400">شات دوبل با شیر سرد و یخ</p>
+            </div>
+            <span class="text-[11px] font-black text-coffee-800">۱۳۵٬۰۰۰ تومان</span>
+          </div>
+          <div class="flex items-center justify-between py-3">
+            <div>
+              <p class="text-xs font-bold text-stone-800">کیک شکلاتی</p>
+              <p class="text-[10px] text-stone-400">گاناش تلخ با توت‌فرنگی تازه</p>
+            </div>
+            <span class="text-[11px] font-black text-coffee-800">۱۲۰٬۰۰۰ تومان</span>
+          </div>
+        </div>
+        <div class="bg-stone-50 px-4 py-3 text-center text-[10px] text-stone-400">
+          rosta.{{ BRANDING_DOMAIN|default:'your-domain' }} — زیردامنه اختصاصی شما
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ Features ============================ -->
+<section id="features" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
+  <div class="mx-auto max-w-2xl text-center">
+    <span class="badge bg-gold-300/30 text-gold-700">ویژگی‌ها</span>
+    <h2 class="mt-3 text-3xl font-black text-coffee-950 sm:text-4xl">{{ landing_copy.features_title }}</h2>
+    <p class="mt-4 leading-8 text-stone-600">{{ landing_copy.features_subtitle }}</p>
+  </div>
+
+  <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    {% for feature in features %}
+    <div class="card p-6 transition hover:-translate-y-1 hover:shadow-lift">
+      <span class="grid h-11 w-11 place-items-center rounded-xl bg-coffee-100 text-xl">{{ feature.icon }}</span>
+      <h3 class="mt-4 font-black text-coffee-900">{{ feature.title }}</h3>
+      <p class="mt-2 text-sm leading-7 text-stone-500">{{ feature.text }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ============================== Demo ============================== -->
+<section id="demo" class="bg-coffee-950 py-16 text-white lg:py-24">
+  <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
+    <div>
+      <span class="badge bg-white/10 text-gold-300">نمونه منو</span>
+      <h2 class="mt-3 text-3xl font-black sm:text-4xl">اینطوری می‌شود منوی شما</h2>
+      <p class="mt-4 max-w-xl leading-8 text-coffee-200">
+        منوی واقعی را با گوشی باز کنید و امتحانش کنید؛ همان چیزی است که مشتری‌های شما می‌بینند.
+        طراحی موبایل‌محور مخصوص اسکن QR، دسته‌بندی و جست‌وجوی لحظه‌ای، قیمت‌های تومانی با اعداد فارسی و حالت تیره خودکار.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        {% if demo_url %}
+        <a href="{{ demo_url }}" class="btn-accent px-6 py-3">مشاهده منوی واقعی</a>
+        {% else %}
+        <span class="btn px-6 py-3 border border-white/20 text-coffee-200">به‌زودی نمونه زنده</span>
+        {% endif %}
+        <a href="{% url 'register_start' %}" class="btn px-6 py-3 bg-white text-coffee-950 hover:bg-coffee-100">همین حالا بسازید</a>
+      </div>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+        <p class="text-sm font-black text-gold-300">📱 موبایل‌محور</p>
+        <p class="mt-2 text-sm leading-7 text-coffee-200">منو روی گوشی مشتری سریع و خوانا باز می‌شود؛ بدون نصب برنامه.</p>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+        <p class="text-sm font-black text-gold-300">🔎 جست‌وجوی لحظه‌ای</p>
+        <p class="mt-2 text-sm leading-7 text-coffee-200">مشتری در چند ثانیه محصول مورد علاقه‌اش را پیدا می‌کند.</p>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+        <p class="text-sm font-black text-gold-300">🌙 حالت تیره</p>
+        <p class="mt-2 text-sm leading-7 text-coffee-200">برای فضای شب کافه، منو خودکار به حالت تاریک می‌رود.</p>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+        <p class="text-sm font-black text-gold-300">❤️ علاقه‌مندی مشتری‌ها</p>
+        <p class="mt-2 text-sm leading-7 text-coffee-200">آیتم محبوب قلب می‌شود و دفعه بعد سریع‌تر پیدا می‌شود.</p>
+      </div>
+    </div>
+  </div>
+
+  {% if sample_menus %}
+  <!-- Showcase menus picked by the super-user («نمایش در صفحه اصلی»). -->
+  <div class="mx-auto mt-14 max-w-7xl px-4 sm:px-6">
+    <p class="text-center text-sm font-black text-gold-300">نمونه‌منوهای منتخب</p>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {% for item in sample_menus %}
+      <a href="{{ item.href }}"
+         class="group rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur transition hover:border-gold-400/50 hover:bg-white/10">
+        <div class="flex items-center gap-3">
+          {% if item.store.logo %}
+          <img src="{{ item.store.logo.url }}" alt="" class="h-12 w-12 rounded-xl object-cover" loading="lazy">
+          {% else %}
+          <span class="grid h-12 w-12 place-items-center rounded-xl bg-gold-500 text-lg text-coffee-950">☕</span>
+          {% endif %}
+          <div class="min-w-0">
+            <p class="truncate font-black text-white">{{ item.store.name }}</p>
+            <p class="truncate text-xs text-coffee-200">{{ item.store.city|default:'ایران' }}{% if item.store.business_type %} · {{ item.store.get_business_type_display }}{% endif %}</p>
+          </div>
+        </div>
+        <span class="mt-4 block text-center text-sm font-black text-gold-300 group-hover:text-gold-200">
+          مشاهده منو ←
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<!-- ============================= Pricing ============================= -->
+<section id="pricing" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
+  <div class="mx-auto max-w-2xl text-center">
+    <span class="badge bg-coffee-100 text-coffee-800">تعرفه‌ها</span>
+    <h2 class="mt-3 text-3xl font-black text-coffee-950 sm:text-4xl">یک پلن ساده، همه امکانات</h2>
+    <p class="mt-4 leading-8 text-stone-600">با ۱۴ روز پلن آزمایشی رایگان شروع کن؛ هر زمان خواستی از پنل تمدید یا ارتقا بده.</p>
+  </div>
+
+  <div class="mt-12 grid gap-6 lg:grid-cols-3">
+    {% for plan in plans %}
+    <div class="card relative flex flex-col p-7 {% if plan.slug == 'monthly' %}border-2 border-gold-400 shadow-lift{% endif %}">
+      {% if plan.slug == 'monthly' %}
+      <span class="absolute -top-3 right-6 badge bg-gold-500 text-white">محبوب‌ترین</span>
+      {% endif %}
+      <h3 class="text-lg font-black text-coffee-900">{{ plan.name }}</h3>
+      <p class="mt-1 min-h-12 text-sm leading-6 text-stone-500">{{ plan.description }}</p>
+      <p class="mt-4">
+        {% if plan.price == 0 %}
+        <span class="text-3xl font-black text-emerald-600">رایگان</span>
+        {% else %}
+        <span class="text-3xl font-black text-coffee-950">{{ plan.price|fa_int }}</span>
+        <span class="text-sm text-stone-500">تومان / {% if plan.duration_days >= 365 %}سالانه{% elif plan.duration_days >= 28 %}ماهانه{% else %}{{ plan.duration_days|fa_num }} روزه{% endif %}</span>
+        {% endif %}
+      </p>
+      <ul class="mt-6 flex-1 space-y-3 text-sm text-stone-600">
+        {% for item in plan.features %}
+        <li class="flex gap-2">
+          <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 010 1.4l-7.5 7.5a1 1 0 01-1.4 0l-3.5-3.5a1 1 0 111.4-1.4l2.8 2.8 6.8-6.8a1 1 0 011.4 0z" clip-rule="evenodd"/></svg>
+          {{ item }}
+        </li>
+        {% endfor %}
+      </ul>
+      <a href="{% if plan.price == 0 %}{% url 'register_start' %}{% else %}{% url 'select_plan' plan.slug %}{% endif %}" class="mt-7 {% if plan.slug == 'monthly' %}btn-accent{% else %}btn-outline{% endif %} w-full">
+        {% if plan.price == 0 %}شروع رایگان{% else %}انتخاب این پلن{% endif %}
+      </a>
+    </div>
+    {% empty %}
+    <p class="col-span-3 text-center text-stone-500">پلنی ثبت نشده است.</p>
+    {% endfor %}
+  </div>
+  <p class="mt-6 text-center text-xs text-stone-400">پرداخت امن از طریق درگاه زرین‌پال · تمدید در هر زمان از پنل مدیریت</p>
+</section>
+
+<!-- =============================== FAQ =============================== -->
+<section id="faq" class="bg-white py-16 lg:py-24">
+  <div class="mx-auto max-w-3xl px-4 sm:px-6">
+    <div class="text-center">
+      <span class="badge bg-coffee-100 text-coffee-800">سوالات متداول</span>
+      <h2 class="mt-3 text-3xl font-black text-coffee-950 sm:text-4xl">{{ landing_copy.faq_title }}</h2>
+    </div>
+
+    <div class="mt-10 space-y-3">
+      {% for item in faq %}
+      <details class="group card overflow-hidden">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 text-sm font-bold text-stone-800">
+          {{ item.q }}
+          <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-coffee-100 text-coffee-800 transition group-open:rotate-45">+</span>
+        </summary>
+        <p class="border-t border-stone-100 px-6 py-4 text-sm leading-7 text-stone-600">{{ item.a }}</p>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if blog_posts %}
+<!-- =============================== Blog =============================== -->
+<section id="blog" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
+  <div class="text-center">
+    <span class="badge bg-coffee-100 text-coffee-800">وبلاگ</span>
+    <h2 class="mt-3 text-3xl font-black text-coffee-950 sm:text-4xl">از وبلاگ {{ BRAND_NAME }}</h2>
+    <p class="mt-4 leading-8 text-stone-600">نکته‌های عملی برای منوی دیجیتال، فروش بیشتر و مدیریت کافه.</p>
+  </div>
+
+  <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {% for post in blog_posts %}
+    <a href="{{ post.get_absolute_url }}" class="card group flex flex-col p-6 transition hover:shadow-lift">
+      <time class="text-xs font-bold text-stone-400" datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|jalali }}</time>
+      <h3 class="mt-2 text-base font-black text-coffee-950 group-hover:text-coffee-700">{{ post.title }}</h3>
+      {% if post.excerpt %}
+      <p class="mt-2 flex-1 text-sm leading-7 text-stone-600">{{ post.excerpt|truncatechars:120 }}</p>
+      {% endif %}
+      <span class="mt-4 text-sm font-black text-gold-600">ادامه مطلب ←</span>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="mt-8 text-center">
+    <a href="{% url 'blog:list' %}" class="btn-outline px-6 py-3">همه مقالات وبلاگ</a>
+  </div>
+</section>
+{% endif %}
+
+<!-- ============================== CTA =============================== -->
+<section class="relative overflow-hidden bg-gradient-to-l from-coffee-900 to-coffee-950 py-16 text-center text-white lg:py-20">
+  <div class="pointer-events-none absolute inset-0 opacity-20" style="background-image:radial-gradient(circle at 20% 30%, #f59e0b 0, transparent 40%), radial-gradient(circle at 80% 70%, #fbbf24 0, transparent 40%);"></div>
+  <div class="relative mx-auto max-w-2xl px-4">
+    <h2 class="text-3xl font-black sm:text-4xl">کافه‌ات لایق یک منوی خاص است</h2>
+    <p class="mt-4 leading-8 text-coffee-200">همین امروز منوی دیجیتال کافه‌ات را بساز و در چند دقیقه با کد QR روی میزها فعالش کن.</p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      {% if request.user.is_authenticated %}
+      <a href="{% url 'dashboard' %}" class="btn-accent px-7 py-3 text-base">داشبورد من</a>
+      {% else %}
+      <a href="{% url 'register_start' %}" class="btn-accent px-7 py-3 text-base">ثبت‌نام کافه</a>
+      <a href="#demo" class="btn px-7 py-3 text-base border border-white/30 text-white hover:bg-white/10">دیدن نمونه منو</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

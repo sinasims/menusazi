@@ -1,0 +1,145 @@
+/* Dashboard glass theme — standalone (works without Tailwind rebuild). */
+:root {
+  --dash-bg-a: #f8efe4;
+  --dash-bg-b: #efe0cf;
+  --dash-bg-c: #f7f2ea;
+  --dash-ink: #2a211d;
+  --dash-muted: #72645b;
+  --dash-line: rgba(109, 64, 49, 0.10);
+  --dash-glass: rgba(255, 251, 246, 0.62);
+  --dash-glass-strong: rgba(255, 253, 249, 0.82);
+  --dash-rim: rgba(255, 255, 255, 0.72);
+}
+.dash-shell {
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(245, 158, 11, 0.16), transparent 55%),
+    radial-gradient(900px 420px at 10% 0%, rgba(109, 64, 49, 0.14), transparent 52%),
+    linear-gradient(180deg, var(--dash-bg-a) 0%, var(--dash-bg-c) 38%, #f5efe7 100%);
+  color: var(--dash-ink);
+}
+.dash-shell::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(109,64,49,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(109,64,49,.03) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,.45), transparent 85%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.45), transparent 85%);
+}
+.dash-sidebar {
+  border-left: 1px solid rgba(255,255,255,.6);
+  background: linear-gradient(180deg, rgba(255,252,247,.82), rgba(255,248,240,.68));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 20px 60px -15px rgba(47,26,21,.18), 0 1px 0 rgba(255,255,255,.7) inset;
+}
+.dash-header {
+  border-bottom: 1px solid rgba(255,255,255,.6);
+  background: linear-gradient(180deg, rgba(255,252,247,.78), rgba(255,252,247,.56));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.dash-main > * { animation: dash-float-in .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes dash-float-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.dash-panel, .dash-stat {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid rgba(255,255,255,.72);
+  background: rgba(255,251,246,.72);
+  box-shadow: 0 8px 32px rgba(47,26,21,.08), inset 0 1px 0 rgba(255,255,255,.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.dash-panel::after, .dash-stat::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.95), transparent);
+  pointer-events: none;
+}
+.dash-stat { padding: 1.25rem; transition: transform .25s ease, box-shadow .25s ease; }
+.dash-stat:hover { transform: translateY(-3px); box-shadow: 0 16px 40px -12px rgba(47,26,21,.2), inset 0 1px 0 rgba(255,255,255,.7); }
+.dash-stat .stat-label { font-size: .75rem; font-weight: 700; color: #78716c; }
+.dash-stat .stat-value { margin-top: .5rem; font-size: 1.875rem; line-height: 2.25rem; font-weight: 900; letter-spacing: -.02em; color: #2f1a15; }
+.dash-icon {
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex-shrink: 0;
+  border-radius: 1rem; border: 1px solid rgba(255,255,255,.85);
+  background: rgba(255,255,255,.82); box-shadow: 0 1px 2px rgba(0,0,0,.04); font-size: 1.125rem;
+}
+.dash-kicker {
+  display: inline-flex; align-items: center; gap: .5rem; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.72); background: rgba(255,255,255,.65);
+  padding: .25rem .75rem; font-size: 11px; font-weight: 700; color: #874e37;
+  box-shadow: 0 1px 2px rgba(0,0,0,.03); backdrop-filter: blur(8px);
+}
+.dash-section-title { font-size: 1.05rem; font-weight: 900; color: #2f1a15; }
+.dash-section-sub { margin-top: .25rem; font-size: .875rem; line-height: 1.75rem; color: #78716c; }
+.dash-shell .card {
+  border: 1px solid rgba(255,255,255,.72);
+  background: rgba(255,251,246,.72);
+  box-shadow: 0 8px 32px rgba(47,26,21,.08), inset 0 1px 0 rgba(255,255,255,.65);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+}
+.dash-shell .input {
+  background: rgba(255,255,255,.78); border-color: rgba(231,229,228,.85);
+}
+.dash-shell .input:focus { background: #fff; }
+.dash-shell .btn-primary { background: #59362a; box-shadow: 0 4px 14px rgba(47,26,21,.18); }
+.dash-shell .btn-primary:hover { background: #2f1a15; transform: translateY(-1px); }
+.dash-shell .btn-outline { background: rgba(255,255,255,.72); border-color: rgba(230,209,189,.85); backdrop-filter: blur(4px); }
+.dash-shell .btn-outline:hover { background: #fff; transform: translateY(-1px); }
+.dash-shell .table-th { background: rgba(250,250,249,.55); }
+.dash-shell .table-td { border-top: 1px solid rgba(245,245,244,.8); }
+.dash-shell .nav-item:hover { background: rgba(255,255,255,.72); color: #59362a; }
+.dash-shell .nav-active,
+.dash-shell .nav-active:hover,
+.dash-shell .nav-active:focus { background: #59362a; color: #fff; }
+.dash-shell [aria-current="page"] { color: #fff; }
+/* Utilities missing from compiled output.css */
+.dash-shell .bg-white\/72 { background-color: rgba(255,255,255,.72); }
+.dash-shell .bg-white\/70 { background-color: rgba(255,255,255,.70); }
+.dash-shell .bg-white\/65 { background-color: rgba(255,255,255,.65); }
+.dash-shell .bg-white\/55 { background-color: rgba(255,255,255,.55); }
+.dash-shell .bg-white\/35 { background-color: rgba(255,255,255,.35); }
+.dash-shell .border-white\/60 { border-color: rgba(255,255,255,.60); }
+.dash-shell .border-white\/70 { border-color: rgba(255,255,255,.70); }
+.dash-shell .border-white\/72 { border-color: rgba(255,255,255,.72); }
+.dash-shell .bg-coffee-950\/30 { background-color: rgba(47,26,21,.30); }
+.dash-shell .bg-emerald-100\/80 { background-color: rgba(209,250,229,.8); }
+.dash-shell .from-emerald-50\/90 { --tw-gradient-from: rgba(236,253,245,.9) var(--tw-gradient-from-position); --tw-gradient-to: rgba(236,253,245,0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.dash-shell .to-white\/70 { --tw-gradient-to: rgba(255,255,255,.7) var(--tw-gradient-to-position); }
+.dash-shell .bg-gold-300\/15 { background-color: rgba(252,211,77,.15); }
+.dash-shell .bg-gold-300\/20 { background-color: rgba(252,211,77,.20); }
+.dash-shell .border-gold-300\/40 { border-color: rgba(252,211,77,.4); }
+.dash-shell .bg-coffee-200\/20 { background-color: rgba(230,209,189,.2); }
+.dash-shell .bg-amber-50\/70 { background-color: rgba(255,251,235,.7); }
+.dash-shell .border-amber-200\/70 { border-color: rgba(253,230,138,.7); }
+.dash-shell .bg-stone-200\/80 { background-color: rgba(231,229,228,.8); }
+.dash-shell .text-gold-300 { color: #fcd34d; }
+.dash-shell .shadow-glass { box-shadow: 0 8px 32px rgba(47,26,21,.08), inset 0 1px 0 rgba(255,255,255,.6); }
+.dash-shell .shadow-panel { box-shadow: 0 20px 60px -15px rgba(47,26,21,.18), 0 1px 0 rgba(255,255,255,.7) inset; }
+.dash-shell .backdrop-blur-xl { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+.dash-shell .backdrop-blur-\[2px\] { backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+.dash-shell .max-w-7xl { max-width: 80rem; }
+.dash-shell .max-w-\[10rem\] { max-width: 10rem; }
+.dash-shell .h-\[4\.5rem\] { height: 4.5rem; }
+@media (min-width: 640px) { .sm\:p-7 { padding: 1.75rem; } .sm\:max-w-none { max-width: none; } }
+@media (min-width: 1024px) { .lg\:p-8 { padding: 2rem; } }
+@media (min-width: 1280px) { .xl\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+@media (prefers-reduced-motion: reduce) {
+  .dash-main > *, .dash-stat, .dash-shell .btn-primary, .dash-shell .btn-outline { animation: none !important; transition: none !important; transform: none !important; }
+}
+.dash-shell .min-h-0 { min-height: 0; }
+
+/* Mobile-first touch targets (Phase 5): 44px minimum for panel controls. */
+.dash-shell .dash-main button,
+.dash-shell .dash-header button { min-height: 44px; }
+
+/* A Quill toolbar is made of 24px icon buttons; the touch-target rule above
+   would stretch them (and their SVGs, which are sized with height:100%) into
+   an oversized, overlapping mess. Keep editor toolbars at Quill's own size. */
+.dash-shell .dash-main .ql-toolbar button,
+.dash-shell .dash-header .ql-toolbar button { min-height: 24px; height: 24px; }

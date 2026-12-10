@@ -1,0 +1,20 @@
+<!-- All-reviews dialog — opened from a card, filled by static/src/menu-reviews.js -->
+<div id="reviews-modal" class="mlx-modal rvm-modal" role="dialog" aria-modal="true"
+     aria-labelledby="rvm-title" hidden
+     data-url-template="{% url 'menu_product_reviews' slug=store.slug product_id=0 %}">
+  <div class="mlx-modal-backdrop" data-reviews-close aria-hidden="true"></div>
+  <div class="mlx-modal-panel rvm-panel" role="document">
+    <button type="button" class="mlx-iconbtn mlx-modal-close" data-reviews-close aria-label="بستن نظرات">
+      <svg class="mlx-icon"><use href="#i-close"></use></svg>
+    </button>
+    <div class="mlx-modal-info">
+      <p class="mlx-eyebrow-line">نظرات مشتری‌ها</p>
+      <h2 id="rvm-title">نظرات</h2>
+      <div id="rvm-summary" class="rvm-summary" role="group" aria-label="خلاصهٔ امتیازها"></div>
+      <ol id="rvm-list" class="rvm-list"></ol>
+      <p id="rvm-loading" class="mlx-empty-note" role="status">در حال بارگذاری نظرات…</p>
+      <p id="rvm-empty" class="mlx-empty-note" hidden>هنوز نظری برای این محصول ثبت نشده است.</p>
+      <p id="rvm-error" class="mlx-empty-note" role="alert" hidden></p>
+    </div>
+  </div>
+</div>

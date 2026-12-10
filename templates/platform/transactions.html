@@ -1,0 +1,68 @@
+{% extends 'platform/base.html' %}
+{% load fa_extras %}
+
+{% block title %}تراکنش‌ها{% endblock %}
+{% block header %}تراکنش‌های پرداخت{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <form method="get" class="flex gap-2">
+    <select name="status" class="input w-auto py-2 text-sm">
+      <option value="">همه وضعیت‌ها</option>
+      <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>در انتظار</option>
+      <option value="started" {% if status_filter == 'started' %}selected{% endif %}>هدایت به درگاه</option>
+      <option value="success" {% if status_filter == 'success' %}selected{% endif %}>موفق</option>
+      <option value="failed" {% if status_filter == 'failed' %}selected{% endif %}>ناموفق</option>
+      <option value="unknown" {% if status_filter == 'unknown' %}selected{% endif %}>نیازمند بررسی</option>
+    </select>
+    <button class="btn-outline py-2">فیلتر</button>
+  </form>
+
+  {% if status_filter == 'unknown' or not status_filter %}
+  <span class="badge bg-gold-300/40 text-gold-700">⚠ پرداخت‌های «نیازمند بررسی» باید دستی استعلام شوند</span>
+  {% endif %}
+</div>
+
+<div class="card mt-4 overflow-x-auto">
+  <table class="w-full min-w-[860px]">
+    <thead class="bg-stone-50">
+      <tr>
+        <th class="table-th">تاریخ</th>
+        <th class="table-th">فروشگاه</th>
+        <th class="table-th">مبلغ</th>
+        <th class="table-th">وضعیت</th>
+        <th class="table-th">Authority</th>
+        <th class="table-th">Ref ID</th>
+        <th class="table-th">صورتحساب</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-stone-100">
+      {% for a in attempts %}
+      <tr class="hover:bg-stone-50">
+        <td class="table-td text-stone-500">{{ a.created_at|jalali_time }}</td>
+        <td class="table-td">
+          <a href="{% url 'platform_store_detail' a.store.pk %}" class="font-bold text-coffee-700 hover:underline">
+            {{ a.store.name }}
+          </a>
+        </td>
+        <td class="table-td font-black text-coffee-800">{{ a.amount|fa_int }}</td>
+        <td class="table-td">
+          <span class="badge
+            {% if a.status == 'success' %}bg-emerald-100 text-emerald-700
+            {% elif a.status == 'unknown' %}bg-gold-300/40 text-gold-700
+            {% elif a.status == 'failed' %}bg-red-100 text-red-600
+            {% else %}bg-stone-200 text-stone-600{% endif %}">
+            {{ a.get_status_display }}
+          </span>
+        </td>
+        <td class="table-td text-xs" dir="ltr">{{ a.authority|default:'—' }}</td>
+        <td class="table-td text-xs" dir="ltr">{{ a.ref_id|default:'—' }}</td>
+        <td class="table-td text-xs" dir="ltr">#{{ a.invoice_id }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="px-4 py-10 text-center text-sm text-stone-400">تراکنشی پیدا نشد.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% load static %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ store.name }} — پیش‌نویس</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+  <link rel="stylesheet" href="{% static 'dist/output.css' %}">
+</head>
+<body class="grid min-h-screen place-items-center bg-stone-50 px-4 text-stone-700">
+  <div class="max-w-md text-center">
+    <span class="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-coffee-100 text-3xl">📝</span>
+    <h1 class="mt-5 text-2xl font-black text-coffee-950">منوی {{ store.name }} هنوز منتشر نشده است</h1>
+    <p class="mt-3 text-sm leading-7 text-stone-500">
+      صاحب فروشگاه روی منو کار می‌کند و به‌زودی آن را منتشر می‌کند.
+      اگر مدیر فروشگاه هستید، برای دیدن پیش‌نمایش وارد پنل شوید.
+    </p>
+    <div class="mt-6 flex justify-center gap-3">
+      <a href="{% url 'auth_login' %}" class="btn-primary">ورود به پنل</a>
+      <a href="{% url 'core:home' %}" class="btn-outline">{{ BRAND_NAME }}</a>
+    </div>
+  </div>
+</body>
+</html>

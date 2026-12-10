@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}ورود — {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto flex max-w-md flex-col px-4 py-16">
+  <div class="card p-8">
+    <span class="grid h-12 w-12 place-items-center rounded-2xl bg-coffee-100 text-2xl">☕</span>
+    <h1 class="mt-4 text-2xl font-black text-coffee-950">ورود به {{ BRAND_NAME }}</h1>
+    <p class="mt-2 text-sm leading-7 text-stone-500">
+      شماره موبایل خود را وارد کنید؛ کد تأیید یک‌بارمصرف برایتان پیامک می‌شود.
+    </p>
+
+    {% if error %}
+    <div class="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" class="mt-6">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.GET.next }}">
+      <label class="label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+      {{ form.phone }}
+      {% if form.phone.errors %}
+      <p class="mt-1.5 text-xs font-semibold text-red-600">{{ form.phone.errors.0 }}</p>
+      {% endif %}
+      <button type="submit" class="btn-primary mt-5 w-full py-3">دریافت کد تأیید</button>
+    </form>
+
+    <p class="mt-6 text-center text-xs leading-6 text-stone-400">
+      با ورود، <a href="{% url 'core:terms' %}" class="font-semibold text-coffee-700">شرایط استفاده</a> و
+      <a href="{% url 'core:privacy' %}" class="font-semibold text-coffee-700">حریم خصوصی</a> {{ BRAND_NAME }} را می‌پذیرید.
+    </p>
+  </div>
+
+  <p class="mt-6 text-center text-sm text-stone-500">
+    کافه خود را ثبت نکرده‌اید؟
+    <a href="{% url 'register_start' %}" class="font-black text-coffee-800 hover:underline">ثبت‌نام کافه</a>
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <linearGradient id="cream" x1="140" y1="150" x2="260" y2="275" gradientUnits="userSpaceOnUse"><stop stop-color="#fff9ec"/><stop offset=".55" stop-color="#f2e2c4"/><stop offset="1" stop-color="#d8c09a"/></linearGradient>
+    <linearGradient id="crust" x1="120" y1="265" x2="280" y2="305" gradientUnits="userSpaceOnUse"><stop stop-color="#a4692f"/><stop offset="1" stop-color="#6b3d17"/></linearGradient>
+    <radialGradient id="berry" cx="0" cy="0" r="1" gradientTransform="translate(207 128) rotate(90) scale(24)" gradientUnits="userSpaceOnUse"><stop stop-color="#e4527a"/><stop offset="1" stop-color="#8e1740"/></radialGradient>
+  </defs>
+  <ellipse cx="205" cy="320" rx="108" ry="15" fill="#000" opacity=".28"/>
+  <path d="M110 278 200 304l92-26v22l-92 27-90-27v-22Z" fill="url(#crust)"/>
+  <path d="M110 252 200 279l92-26v26l-92 27-90-27v-27Z" fill="#8d5526"/>
+  <path d="M110 177 200 204l92-26v74l-92 27-90-27v-75Z" fill="url(#cream)"/>
+  <path d="M110 177 200 204l92-26-92-28-90 27Z" fill="#fffaf0"/>
+  <path d="M110 197c30 10 62 17 90 18 28-1 61-8 92-18" stroke="#e2cea9" stroke-opacity=".7" stroke-width="3"/>
+  <path d="M110 224c30 10 61 16 90 17 29-1 61-8 92-17" stroke="#e2cea9" stroke-opacity=".5" stroke-width="3"/>
+  <path d="M124 181c14 15 33 25 53 31M278 181c-13 15-32 25-52 31" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="207" cy="130" r="22" fill="url(#berry)"/>
+  <path d="M207 110c-3-13 8-22 21-22-2 13-9 21-21 22Z" fill="#4c7d3b"/>
+  <path d="M199 116c-8-9-19-9-27-4 8 8 18 10 27 4Z" fill="#6a9c4d"/>
+  <circle cx="201" cy="124" r="5" fill="#fff" opacity=".4"/>
+  <path d="M166 158c8 6 18 9 27 10" stroke="#d9b98c" stroke-width="4" stroke-linecap="round"/>
+</svg>

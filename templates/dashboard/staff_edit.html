@@ -1,0 +1,35 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}ویرایش نام عضو{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-xl">
+  <a href="{% url 'staff_list' %}" class="text-xs font-bold muted text-stone-400">← بازگشت به کارکنان</a>
+  <h1 class="mt-2 text-xl font-black text-coffee-950">ویرایش نام عضو</h1>
+  <p class="mt-1 text-sm text-stone-500">شماره موبایل تغییرناپذیر است؛ هر شماره تنها به یک کافه تعلق دارد.</p>
+
+  <div class="card mt-6 p-6">
+    <form method="post" class="space-y-4">{% csrf_token %}
+      <div>
+        <label class="label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+        {{ form.first_name }}
+        {% for e in form.first_name.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ e }}</p>{% endfor %}
+      </div>
+      <div>
+        <label class="label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+        {{ form.last_name }}
+        {% for e in form.last_name.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="rounded-xl bg-stone-50 px-4 py-3 text-sm dark:bg-stone-800/60">
+        <span class="muted text-stone-500">شماره موبایل: </span>
+        <b dir="ltr">{{ membership.user.phone|fa_num }}</b>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="submit" class="btn-primary">ذخیره نام</button>
+        <a href="{% url 'staff_list' %}" class="btn-ghost">لغو</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

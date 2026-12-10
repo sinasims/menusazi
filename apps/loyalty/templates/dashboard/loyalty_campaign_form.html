@@ -1,0 +1,34 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}{% if campaign %}ویرایش کمپین{% else %}کمپین جدید{% endif %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <a href="{% url 'campaign_list' %}" class="text-xs font-bold muted text-stone-400">← بازگشت به کمپینها</a>
+    <h1 class="mt-1 text-xl font-black text-coffee-950">{% if campaign %}ویرایش کمپین{% else %}کمپین جدید{% endif %}</h1>
+    <p class="mt-1 text-sm text-stone-500">تعیین مخاطبان، متن پیام و سقف هزینه ارسال.</p>
+  </div>
+</div>
+
+<form method="post" class="card mt-6 max-w-2xl space-y-4 p-6">
+  {% csrf_token %}
+  {% for field in form %}
+  <div>
+    <label class="mb-1 block text-xs font-black text-stone-600">{{ field.label }}</label>
+    {{ field }}
+    {% if field.help_text %}<p class="mt-1 text-[11px] muted text-stone-400">{{ field.help_text }}</p>{% endif %}
+    {% for error in field.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}
+  </div>
+  {% endfor %}
+  <div class="flex gap-2 border-t border-stone-100 pt-4">
+    <button class="btn-primary">ذخیره کمپین</button>
+    <a href="{% url 'campaign_list' %}" class="btn-ghost">انصراف</a>
+  </div>
+</form>
+
+<div class="card mt-5 max-w-2xl p-5 text-xs leading-6 text-stone-500">
+  <p class="font-black text-coffee-900">نحوه ارسال</p>
+  <p class="mt-2">پس از ذخیره، از صفحه پیشنمایش مخاطبان واجد شرایط را بررسی کنید. ثبت ارسال، تنها شمارنده کمپین را بهروز میکند و پیامک واقعی ارسال نمیشود.</p>
+</div>
+{% endblock %}

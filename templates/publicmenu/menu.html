@@ -1,0 +1,682 @@
+{% load static fa_extras %}<!doctype html>
+<html lang="fa" dir="rtl" class="{% if theme.dark_mode == 'dark' %}dark{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>منوی {{ store.name }}</title>
+  <meta name="description" content="منوی دیجیتال {{ store.name }} — {{ store.city|default:'' }}">
+  <meta name="theme-color" content="{{ theme.primary_color }}">
+  {# Store favicon with fallback: custom → menu-default → platform #}
+  {% if theme.get_favicon_urls %}
+    {% with favicon_urls=theme.get_favicon_urls %}
+      <link rel="icon" type="image/svg+xml" href="{{ favicon_urls.svg }}">
+      <link rel="icon" type="image/png" href="{{ favicon_urls.png }}" sizes="192x192">
+      <link rel="shortcut icon" href="{{ favicon_urls.ico }}">
+      <link rel="apple-touch-icon" sizes="180x180" href="{{ favicon_urls.apple_touch }}">
+    {% endwith %}
+  {% else %}
+    <link rel="icon" type="image/png" href="{% static 'favicon/favicon-96x96.png' %}" sizes="96x96">
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon/favicon.svg' %}">
+    <link rel="shortcut icon" href="{% static 'favicon/favicon.ico' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'favicon/apple-touch-icon.png' %}">
+  {% endif %}
+  <link rel="manifest" href="/m/{{ store.slug }}/site.webmanifest">
+  <link rel="stylesheet" href="{% static 'dist/output.css' %}">
+  <link rel="stylesheet" href="{% static 'src/menu-lux.css' %}?v=20261204m">
+  <script>
+    // dark mode: explicit choice overrides the device preference
+    (function () {
+      var mode = '{{ theme.dark_mode }}';
+      var dark = mode === 'dark' ||
+        (mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) document.documentElement.classList.add('dark');
+    })();
+  </script>
+  <style>
+    :root {
+      --brand: {{ theme.primary_color }};
+      --accent: {{ theme.accent_color }};
+    }
+    .brand-bg { background-color: var(--brand); }
+    .brand-text { color: var(--brand); }
+    .brand-ring:focus { --tw-ring-color: var(--brand); }
+    .accent-bg { background-color: var(--accent); }
+    .accent-text { color: var(--accent); }
+    .dark body { background-color: #0c0a09; color: #e7e5e4; }
+    .dark .surface { background-color: #1c1917; border-color: #292524; }
+    .dark .muted { color: #a8a29e; }
+    .dark .chip { background-color: #292524; color: #d6d3d1; }
+    .dark .chip-active { background-color: var(--brand); color: #fff; }
+    .dark .divider { border-color: #292524; }
+  </style>
+  {% block seo_meta %}
+    {% include "seo/meta_tags.html" with seo=menu_seo brand_name=BRAND_NAME brand_name_latin=BRAND_NAME_LATIN brand_tagline=BRAND_TAGLINE %}
+  {% endblock %}
+  <script src="{% static 'vendor/gsap.min.js' %}" defer></script>
+  <script src="{% static 'vendor/ScrollTrigger.min.js' %}" defer></script>
+</head>
+<body class="mlx-body antialiased">
+  <a class="skip-link" href="#mlx-main">رفتن به محتوا</a>
+
+{% if preview %}
+<div class="bg-amber-400 px-4 py-2 text-center text-xs font-black text-amber-950">
+  حالت پیش‌نمایش — این نسخه هنوز منتشر نشده است.
+</div>
+{% endif %}
+
+<!-- Icon sprite (SVG, no emoji) -->
+<svg class="mlx-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.2l2.4 11.2h11l2-8H6"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21l8.8-8.3a5 5 0 0 0 0-7.1Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3h3l1.5 4-2 1.5a12 12 0 0 0 6.4 6.4l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16 16 0 0 1 4.6 5.2 2 2 0 0 1 6.6 3Z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 8h13v7a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V8Z"/><path d="M17 9h2.5a2.5 2.5 0 0 1 0 5H17"/><path d="M7 3v2M11 2v3M15 3v2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z"/><path d="m3 7 9 5 9-5M12 12v10"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95z"/></symbol>
+</svg>
+
+<div class="mlx-ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<!-- ============================ Hero ============================ -->
+<header class="mlx-hero">
+  <div class="mlx-hero-media {% if not theme.cover %}mlx-no-cover{% endif %}">
+    {% if theme.cover %}<img src="{{ theme.cover.url }}" alt="" fetchpriority="high">{% endif %}
+  </div>
+  <div class="mlx-hero-veil"></div>
+
+  <div class="mlx-hero-inner">
+    <div class="mlx-topline">
+      <span class="mlx-brandmark"><svg class="mlx-icon mlx-icon--sm"><use href="#i-spark"></use></svg></span>
+      <span>منوی دیجیتال · {{ BRAND_NAME }}</span>
+    </div>
+
+    <div class="mlx-hero-content">
+      {% if theme.logo %}
+      <img src="{{ theme.logo.url }}" alt="{{ store.name }}" class="mlx-logo">
+      {% else %}
+      <span class="mlx-logo mlx-logo-fallback"><svg class="mlx-icon mlx-icon--lg"><use href="#i-cup"></use></svg></span>
+      {% endif %}
+      <div class="min-w-0">
+        <p class="mlx-eyebrow">
+          {% if store.city %}<span>{{ store.city }}</span><span>·</span>{% endif %}
+          {% if open_now %}
+          <span class="mlx-status"><span class="mlx-dot"></span> باز است</span>
+          {% else %}
+          <span class="mlx-status is-closed"><span class="mlx-dot"></span> بسته است</span>
+          {% endif %}
+        </p>
+        <h1>{{ store.name }}</h1>
+        {% if store.description %}<p class="mlx-hero-sub">{{ store.description }}</p>{% endif %}
+      </div>
+    </div>
+
+    {% if table %}
+    <div class="mlx-table-chip">
+      <svg class="mlx-icon mlx-icon--sm"><use href="#i-pin"></use></svg>
+      میز {{ table.name }} — سفارش شما برای همین میز ثبت می‌شود
+    </div>
+    {% endif %}
+
+    <div class="mlx-hero-actions">
+      {% if reservations_enabled %}
+      <button type="button" id="open-reserve" class="mlx-action">
+        <svg class="mlx-icon mlx-icon--sm"><use href="#i-calendar"></use></svg> رزرو میز
+      </button>
+      {% endif %}
+      {% if order_types %}
+      <button type="button" id="open-cart" class="mlx-action mlx-action--primary">
+        <svg class="mlx-icon mlx-icon--sm"><use href="#i-cart"></use></svg>
+        سبد خرید <span id="cart-count" class="mlx-count-badge">۰</span>
+      </button>
+      {% endif %}
+      <button type="button" class="mlx-action" data-share
+              data-share-title="{{ store.name }} — {{ BRAND_NAME }}"
+              data-share-text="منوی {{ store.name }} رو ببین 👇"
+              data-share-url="{{ request.build_absolute_uri }}">
+        <svg class="mlx-icon mlx-icon--sm"><use href="#i-spark"></use></svg>
+        اشتراک‌گذاری
+      </button>
+      <a href="{% if customer %}{% url 'customer_account' slug=store.slug %}{% else %}{% url 'customer_login' slug=store.slug %}{% endif %}"
+         class="mlx-action">
+        <svg class="mlx-icon mlx-icon--sm"><use href="#i-user"></use></svg>
+        {% if customer %}حساب من{% else %}ورود{% endif %}
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ============================ Search ============================ -->
+{% if theme.show_search %}
+<div class="mlx-searchbar">
+  <div class="mlx-search-wrap">
+    <svg class="mlx-icon"><use href="#i-search"></use></svg>
+    <input type="search" id="menu-search" autocomplete="off"
+           placeholder="جست‌وجو در منو…" aria-label="جستجو در منو">
+  </div>
+</div>
+{% endif %}
+
+{% if show_sort %}
+<!-- ============================ Sort / filter ============================ -->
+<div class="mlx-sortbar">
+  <div class="mlx-sort-field">
+    <label for="menu-sort">مرتب‌سازی</label>
+    <select id="menu-sort" class="mlx-sort">
+      <option value="default">پیش‌فرض (دسته‌بندی)</option>
+      <option value="price-asc">ارزان‌ترین</option>
+      <option value="price-desc">گران‌ترین</option>
+      <option value="name">نام (الفبا)</option>
+      <option value="sales">پرفروش‌ترین</option>
+    </select>
+  </div>
+  <label class="mlx-toggle" for="menu-stock-only">
+    <input type="checkbox" id="menu-stock-only">
+    <span>فقط موجود‌ها</span>
+  </label>
+</div>
+{% endif %}
+
+<!-- ============================ Categories nav ============================ -->
+<nav class="mlx-nav" aria-label="دستهبندیهای منو">
+  <div id="category-nav" class="mlx-chips">
+    {% for g in grouped %}
+    <a href="#cat-{{ g.category.pk|default:'other' }}"
+       class="chip mlx-chip"
+       data-cat-link="cat-{{ g.category.pk|default:'other' }}">
+      {{ g.category.name|default:'سایر' }}
+    </a>
+    {% endfor %}
+    <button id="favorites-filter" class="chip mlx-chip" type="button" aria-pressed="false">
+      <svg class="mlx-icon mlx-icon--sm"><use href="#i-heart"></use></svg> علاقهمندیها
+    </button>
+    <a href="{% url 'menu_about' store.slug %}" class="chip mlx-chip mlx-chip--link">
+      <svg class="mlx-icon mlx-icon--sm"><use href="#i-spark"></use></svg> دربارهٔ ما
+    </a>
+  </div>
+</nav>
+
+<!-- ============================ Menu ============================ -->
+<main id="mlx-main" class="mlx-main">
+  <p id="no-result" class="hidden py-10 text-center text-sm" style="color:var(--mlx-muted)">محصولی با این جستجو پیدا نشد.</p>
+
+  {% if best_sellers %}
+  <!-- ================== Best sellers (ranked by real sales) ================== -->
+  <section id="best-sellers" class="mlx-section" data-bestsellers>
+    <div class="mlx-section-head">
+      <span class="mlx-section-index">★</span>
+      <div>
+        <h2>پرفروش‌ترین‌ها</h2>
+        <p>محبوب‌ترین انتخاب‌های مشتری‌ها</p>
+      </div>
+      <span class="mlx-rule"></span>
+      <span class="mlx-itemcount">{{ best_sellers|length|fa_num }} آیتم</span>
+    </div>
+
+    <div class="mlx-grid mlx-grid--shelf" data-no-sort>
+      {% for p in best_sellers %}
+      {% include 'publicmenu/partials/product_card.html' with card_variant='bestseller' %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% for g in grouped %}
+  <section id="cat-{{ g.category.pk|default:'other' }}" class="mlx-section" data-category>
+    <div class="mlx-section-head">
+      <span class="mlx-section-index">{{ forloop.counter|fa_num }}</span>
+      <div>
+        <h2>{{ g.category.name|default:'سایر' }}</h2>
+        {% if g.category.description %}<p>{{ g.category.description }}</p>{% endif %}
+      </div>
+      <span class="mlx-rule"></span>
+      <span class="mlx-itemcount">{{ g.products|length|fa_num }} آیتم</span>
+    </div>
+
+    <div class="mlx-grid">
+      {% for p in g.products %}
+      {% include 'publicmenu/partials/product_card.html' %}
+      {% endfor %}
+    </div>
+  </section>
+  {% empty %}
+  <div class="mlx-empty">
+    <svg class="mlx-icon" viewBox="0 0 24 24"><use href="#i-cup"></use></svg>
+    <b>منو هنوز پر نشده است</b>
+    <span>بهزودی آیتمهای خوشمزه اینجا اضافه میشود.</span>
+  </div>
+  {% endfor %}
+
+  <!-- ======================= unified cinematic footer ======================= -->
+  {% now "Y" as current_year %}
+  <footer class="mlx-footer">
+    <div class="mlx-footer-top">
+      <div class="mlx-footer-brand">
+        {% if theme.logo %}
+        <img src="{{ theme.logo.url }}" alt="{{ store.name }}" class="mlx-footer-logo" loading="lazy">
+        {% elif store.logo %}
+        <img src="{{ store.logo.url }}" alt="{{ store.name }}" class="mlx-footer-logo" loading="lazy">
+        {% else %}
+        <span class="mlx-footer-logo mlx-footer-logo--fallback"><svg class="mlx-icon"><use href="#i-cup"></use></svg></span>
+        {% endif %}
+        <div class="min-w-0">
+          <p class="mlx-footer-kicker">منوی دیجیتال · {{ BRAND_NAME }}</p>
+          <h2>{{ store.name }}</h2>
+          <p class="mlx-footer-sub">
+            {% if store.city %}<span>{{ store.city }}</span>{% endif %}
+            {% if open_now %}
+            <span class="mlx-status"><span class="mlx-dot"></span> باز است</span>
+            {% else %}
+            <span class="mlx-status is-closed"><span class="mlx-dot"></span> بسته است</span>
+            {% endif %}
+          </p>
+        </div>
+      </div>
+      <p class="mlx-footer-note">طعم خوب، همیشه در دسترس.<br>سفارش آنلاین و رزرو میز، تنها با چند کلیک.</p>
+    </div>
+
+    {% if theme.show_about or theme.show_hours or theme.show_contact %}
+    <div class="mlx-footer-grid">
+      {% for section in footer_sections %}
+      {% if section == 'about' and theme.show_about and store.description %}
+      <section class="mlx-foot-col">
+        <h3><span class="mlx-foot-icon"><svg class="mlx-icon mlx-icon--sm"><use href="#i-spark"></use></svg></span> درباره ما</h3>
+        <p>{{ store.description }}</p>
+        <a class="mlx-foot-more" href="{% url 'menu_about' store.slug %}">بیشتر بخوانید →</a>
+      </section>
+      {% elif section == 'hours' and theme.show_hours %}
+      <section class="mlx-foot-col">
+        <h3><span class="mlx-foot-icon"><svg class="mlx-icon mlx-icon--sm"><use href="#i-clock"></use></svg></span> ساعات کاری</h3>
+        <ul class="mlx-foot-hours">
+          {% for row in store.working_hours|grouped_hours %}
+          <li {% if row.closed %}class="is-closed"{% endif %}>
+            <span>{{ row.label }}</span>
+            <b>{% if row.closed %}تعطیل{% else %}{{ row.open|fa_num }}–{{ row.close|fa_num }}{% endif %}</b>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% elif section == 'contact' and theme.show_contact %}
+      <section class="mlx-foot-col">
+        <h3><span class="mlx-foot-icon"><svg class="mlx-icon mlx-icon--sm"><use href="#i-phone"></use></svg></span> تماس با ما</h3>
+        <div class="mlx-foot-links">
+          {% if store.phone %}
+          <a href="tel:{{ store.phone }}" dir="ltr"><svg class="mlx-icon mlx-icon--sm"><use href="#i-phone"></use></svg> {{ store.phone|fa_num }}</a>
+          {% endif %}
+          {% if store.address %}
+          <span class="mlx-foot-address"><svg class="mlx-icon mlx-icon--sm"><use href="#i-pin"></use></svg> {{ store.address }}</span>
+          {% endif %}
+          {% if store.latitude and store.longitude %}
+          <a target="_blank" rel="noopener" href="https://maps.google.com/?q={{ store.latitude }},{{ store.longitude }}"><svg class="mlx-icon mlx-icon--sm"><use href="#i-pin"></use></svg> نمایش روی نقشه</a>
+          {% endif %}
+        </div>
+      </section>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="mlx-footer-bottom">
+      <span>© {{ current_year|fa_num }} {{ store.name }}{% if store.city %} · {{ store.city }}{% endif %}</span>
+      {% if show_branding %}
+      <a href="{% url 'core:home' %}">ساخته شده با <b>{{ BRAND_NAME }}</b> · منوی دیجیتال کافه و رستوران</a>
+      {% endif %}
+    </div>
+  </footer>
+</main>
+
+{% if order_types %}
+<!-- ======================= Floating cart FAB ======================= -->
+<!-- Stock-limit toast: shown whenever the cart refuses another unit, so a
+     blocked «افزودن به سبد» is never silent. -->
+<div id="mlx-toast" class="mlx-toast" role="status" aria-live="polite" hidden></div>
+
+<div id="cart-bar" class="hidden">
+  <button type="button" id="cart-bar-btn" aria-label="سبد خرید" aria-haspopup="dialog" aria-controls="cart-sheet">
+    <svg class="mlx-icon"><use href="#i-cart"></use></svg>
+    <span id="bar-count" class="mlx-cart-fab-badge">۰</span>
+    <span id="bar-total" class="hidden">۰</span>
+  </button>
+</div>
+
+<!-- ======================= Cart / checkout sheet ======================= -->
+<div id="cart-overlay" class="mlx-overlay hidden" role="presentation"></div>
+<aside id="cart-sheet" class="mlx-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+  <div class="mlx-sheet-head">
+    <div>
+      <p class="mlx-eyebrow-line">سفارش خود را بسازید</p>
+      <h2 id="cart-title">سبد خرید</h2>
+    </div>
+    <button type="button" id="close-cart" class="mlx-iconbtn" aria-label="بستن سبد خرید">
+      <svg class="mlx-icon"><use href="#i-close"></use></svg>
+    </button>
+  </div>
+
+  <div id="cart-lines"></div>
+  <p id="cart-empty" class="hidden">سبد خرید شما خالی است.</p>
+
+  <div class="mlx-total" role="status" aria-live="polite"><span>جمع کل</span><span><b><span id="cart-total">۰</span></b> تومان</span></div>
+
+  <form id="checkout-form" class="mt-5 grid gap-4">
+    {% csrf_token %}
+    <div class="mlx-field">
+      <label for="order-type">نوع سفارش</label>
+      <select id="order-type">
+        {% for t in order_types %}
+        <option value="{{ t.value }}" {% if table and t.value == 'table' %}selected{% endif %}>{{ t.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div id="table-wrap" class="mlx-field hidden">
+      <label for="order-table">انتخاب میز</label>
+      <select id="order-table">
+        <option value="">— انتخاب میز —</option>
+        {% for t in free_tables %}
+        <option value="{{ t.qr_token }}" {% if table and t.pk == table.pk %}selected{% endif %}>میز {{ t.name }} · {{ t.capacity }} نفره</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div id="delivery-zone-wrap" class="mlx-field hidden">
+      <label for="delivery-zone">منطقه ارسال</label>
+      <select id="delivery-zone">
+        <option value="">— تعیین منطقه —</option>
+        {% for zone in delivery_zones %}
+        <option value="{{ zone.pk }}" data-fee="{{ zone.fee }}" data-min="{{ zone.min_order }}">
+          {{ zone.name }}
+          {% if zone.estimated_minutes %}· حدود {{ zone.estimated_minutes }} دقیقه{% endif %}
+          {% if zone.free_over %}· رایگان از {{ zone.free_over|fa_int }}{% endif %}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    {% if payment_methods %}
+    <div class="mlx-field">
+      <span>روش پرداخت</span>
+      <div class="mlx-pay">
+        {% for m in payment_methods %}
+        <label><input type="radio" name="payment_method" value="{{ m.value }}" {% if forloop.first %}checked{% endif %}> {{ m.label }}</label>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-2 gap-3">
+      <div class="mlx-field"><label for="customer-name">نام و نام خانوادگی</label>
+        <input id="customer-name" class="input" required placeholder="نام شما" value="{{ customer.name|default:'' }}"></div>
+      <div class="mlx-field"><label for="customer-phone">موبایل</label>
+        <input id="customer-phone" class="input" dir="ltr" required inputmode="numeric" autocomplete="tel" pattern="[0-9+ ]{8,}" placeholder="09xxxxxxxxx" value="{{ customer.phone|default:'' }}"></div>
+    </div>
+    <div id="address-wrap" class="mlx-field hidden">
+      <label for="customer-address">آدرس تحویل</label>
+      {% if saved_addresses %}
+      <select id="saved-address" class="input" dir="rtl" aria-label="انتخاب آدرس ذخیره‌شده">
+        <option value="">— انتخاب از آدرس‌های ذخیره‌شده —</option>
+        {% for a in saved_addresses %}
+        <option value="{{ a.pk }}" data-addr="{{ a.address }}">{{ a.label }} — {{ a.address }}</option>
+        {% endfor %}
+        <option value="new">نوشتن آدرس جدید…</option>
+      </select>
+      {% endif %}
+      <textarea id="customer-address" class="input" rows="2" placeholder="آدرس کامل تحویل" autocomplete="street-address" inputmode="text"></textarea>
+    </div>
+    <div class="mlx-field">
+      <label for="customer-note">توضیحات (اختیاری)</label>
+      <textarea id="customer-note" class="input" rows="2" placeholder="مثلاً کم شیرین باشد"></textarea>
+    </div>
+    <div class="mlx-field">
+      <label for="coupon-code">کد تخفیف (اختیاری)</label>
+      <input id="coupon-code" class="input" dir="ltr" placeholder="مثلاً CAFE10">
+      <button type="button" id="apply-coupon" class="acc-btn acc-btn--ghost">اعمال کد تخفیف</button>
+    </div>
+
+    <p id="order-message" class="hidden rounded-xl px-3 py-2 text-xs font-bold"></p>
+    <button type="submit" id="place-order">ثبت سفارش</button>
+    <p class="text-center text-[10px]" style="color:#7e766f">تخفیف، هزینه ارسال و مبلغ نهایی توسط فروشگاه تأیید و محاسبه میشود.</p>
+  </form>
+</aside>
+{% endif %}
+
+{% if reservations_enabled %}
+<!-- ======================= Reservation sheet ======================= -->
+<div id="reserve-overlay" class="mlx-overlay hidden" role="presentation"></div>
+<aside id="reserve-sheet" class="mlx-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="reserve-title">
+  <div class="mlx-sheet-head">
+    <div>
+      <p class="mlx-eyebrow-line">رزرو میز</p>
+      <h2 id="reserve-title">درخواست رزرو</h2>
+    </div>
+    <button type="button" id="close-reserve" class="mlx-iconbtn" aria-label="بستن رزرو">
+      <svg class="mlx-icon"><use href="#i-close"></use></svg>
+    </button>
+  </div>
+  <p class="mb-4 text-xs leading-7" style="color:var(--mlx-muted)">درخواست شما ثبت میشود و پس از تأیید فروشگاه، رزرو قطعی میگردد.</p>
+  <form id="reserve-form" class="grid gap-4">
+    {% csrf_token %}
+    <div class="mlx-field"><label for="reserve-name">نام و نام خانوادگی</label>
+      <input id="reserve-name" class="input" required placeholder="نام شما" value="{{ customer.name|default:'' }}"></div>
+    <div class="mlx-field"><label for="reserve-phone">موبایل</label>
+      <input id="reserve-phone" class="input" dir="ltr" required inputmode="numeric" autocomplete="tel" pattern="[0-9+ ]{8,}" placeholder="09xxxxxxxxx" value="{{ customer.phone|default:'' }}"></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="mlx-field"><label for="reserve-date">تاریخ</label><input id="reserve-date" class="input jalali-input" type="text" dir="ltr" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۱۰" autocomplete="off" data-jalali="date" required></div>
+      <div class="mlx-field"><label for="reserve-time">ساعت</label><input id="reserve-time" class="input" type="time" required></div>
+    </div>
+    <div class="mlx-field"><label for="reserve-party">تعداد نفرات</label>
+      <input id="reserve-party" class="input" type="number" min="1" max="50" value="2"></div>
+    <div class="mlx-field"><label for="reserve-note">توضیحات (اختیاری)</label>
+      <textarea id="reserve-note" class="input" rows="2" placeholder="میز نزدیک پنجره و …"></textarea></div>
+    <p id="reserve-message" class="hidden rounded-xl px-3 py-2 text-xs font-bold"></p>
+    <button type="submit" id="submit-reserve">ارسال درخواست رزرو</button>
+  </form>
+</aside>
+{% endif %}
+
+{% include 'publicmenu/partials/product_modal.html' %}
+{% include 'publicmenu/partials/reviews_modal.html' %}
+
+<script>
+window.KAFEYAR_ORDER_CONFIG = {
+  createUrl: "{% url 'orders_public_create' slug=store.slug %}",
+  validateCouponUrl: "{% url 'orders_public_validate_coupon' slug=store.slug %}",
+  stockUrl: "{% url 'orders_public_stock' slug=store.slug %}",
+  reserveUrl: "{% url 'orders_public_reserve' slug=store.slug %}",
+  tableToken: "{{ table.qr_token|default:''|escapejs }}",
+  modelViewerUrl: "{% static 'vendor/model-viewer.min.js' %}"
+};
+</script>
+<link rel="stylesheet" href="{% static 'src/jalali.css' %}?v=20261130a">
+<script src="{% static 'src/jalali.js' %}?v=20261130a" defer></script>
+<script src="{% static 'src/menu-cart.js' %}?v=20261205g" defer></script>
+<script src="{% static 'src/menu-3d-scroll.js' %}?v=20261123a" defer></script>
+<script src="{% static 'src/menu-experience.js' %}?v=20261205f" defer></script>
+<script src="{% static 'src/menu-reviews.js' %}?v=20261205b" defer></script>
+<script src="{% static 'src/menu-qty-stepper.js' %}?v=20261204b" defer></script>
+
+<script>
+  // ---------- favorites (localStorage) ----------
+  var FAV_KEY = 'favorites_{{ store.slug }}';
+  var favs = {};
+  try { favs = JSON.parse(localStorage.getItem(FAV_KEY) || '{}') || {}; } catch (e) { favs = {}; }
+
+  function paintFav(btn, on) {
+    btn.textContent = on ? '❤️' : '🤍';
+    btn.classList.toggle('accent-text', on);
+  }
+
+  document.querySelectorAll('.fav-btn').forEach(function (btn) {
+    var id = btn.dataset.fav;
+    paintFav(btn, !!favs[id]);
+    btn.addEventListener('click', function () {
+      if (favs[id]) { delete favs[id]; } else { favs[id] = 1; }
+      try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch (e) {}
+      paintFav(btn, !!favs[id]);
+    });
+  });
+
+  // ---------- search, filters and sorting ----------
+  var searchInput = document.getElementById('menu-search');
+  var products = Array.prototype.slice.call(document.querySelectorAll('[data-product]'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('[data-category]'));
+  // The «پرفروش‌ترین‌ها» shelf has its own ranking, so it never re-sorts.
+  var sortables = Array.prototype.slice.call(document.querySelectorAll('.mlx-grid'))
+    .filter(function (grid) { return !grid.hasAttribute('data-no-sort'); });
+  var noResult = document.getElementById('no-result');
+  var favOnly = false;
+  var stockOnly = false;
+
+  var sortSelect = document.getElementById('menu-sort');
+  var stockOnlyInput = document.getElementById('menu-stock-only');
+  var SORT_KEY = 'menu_sort_{{ store.slug }}';
+  var STOCK_KEY = 'menu_stock_{{ store.slug }}';
+
+  function applyFilter() {
+    var q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+    var visible = 0;
+    products.forEach(function (el) {
+      var name = (el.dataset.name || '').toLowerCase();
+      var id = el.dataset.id;
+      var stock = el.dataset.stock;
+      var matchQ = !q || name.indexOf(q) !== -1;
+      var matchFav = !favOnly || !!favs[id];
+      // No data-stock attribute means unlimited stock — never hidden.
+      var matchStock = !stockOnly || (stock === undefined || Number(stock) > 0);
+      var show = matchQ && matchFav && matchStock;
+      el.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+    // Category sections AND the best-sellers shelf hide when empty.
+    document.querySelectorAll('[data-category], [data-bestsellers]').forEach(function (sec) {
+      var any = sec.querySelector('[data-product]:not(.hidden)');
+      sec.classList.toggle('hidden', !any);
+    });
+    if (noResult) noResult.classList.toggle('hidden', visible !== 0);
+  }
+
+  // Every grid remembers its original (store-defined) order, so switching
+  // back to «پیش‌فرض» restores exactly what the manager arranged.
+  var originalOrder = sortables.map(function (grid) {
+    return Array.prototype.slice.call(grid.querySelectorAll('[data-product]'));
+  });
+
+  function applySort() {
+    var mode = sortSelect ? sortSelect.value : 'default';
+    sortables.forEach(function (grid, index) {
+      var cards = originalOrder[index].slice();
+      if (mode === 'price-asc' || mode === 'price-desc') {
+        var sign = mode === 'price-asc' ? 1 : -1;
+        cards.sort(function (a, b) {
+          return (Number(a.dataset.price) - Number(b.dataset.price)) * sign;
+        });
+      } else if (mode === 'name') {
+        cards.sort(function (a, b) {
+          return (a.dataset.name || '').localeCompare(b.dataset.name || '', 'fa');
+        });
+      } else if (mode === 'sales') {
+        cards.sort(function (a, b) {
+          return Number(b.dataset.sales || 0) - Number(a.dataset.sales || 0);
+        });
+      }
+      cards.forEach(function (card) { grid.appendChild(card); });
+    });
+    applyFilter();
+    if (window.Kafeyar3DMenu && window.Kafeyar3DMenu.refresh) window.Kafeyar3DMenu.refresh();
+  }
+
+  try {
+    var savedSort = localStorage.getItem(SORT_KEY);
+    if (savedSort && sortSelect && sortSelect.querySelector('option[value="' + savedSort + '"]')) {
+      sortSelect.value = savedSort;
+    }
+    if (stockOnlyInput && localStorage.getItem(STOCK_KEY) === '1') {
+      stockOnlyInput.checked = true;
+      stockOnly = true;
+    }
+  } catch (e) {}
+
+  if (searchInput) searchInput.addEventListener('input', applyFilter);
+
+  if (sortSelect) {
+    sortSelect.addEventListener('change', function () {
+      try { localStorage.setItem(SORT_KEY, sortSelect.value); } catch (e) {}
+      applySort();
+    });
+  }
+
+  if (stockOnlyInput) {
+    stockOnlyInput.addEventListener('change', function () {
+      stockOnly = stockOnlyInput.checked;
+      try { localStorage.setItem(STOCK_KEY, stockOnly ? '1' : '0'); } catch (e) {}
+      applyFilter();
+    });
+  }
+
+  applySort();
+
+  var favBtn = document.getElementById('favorites-filter');
+  if (favBtn) {
+    favBtn.addEventListener('click', function () {
+      favOnly = !favOnly;
+      favBtn.classList.toggle('accent-bg', favOnly);
+      favBtn.classList.toggle('text-white', favOnly);
+      favBtn.setAttribute('aria-pressed', favOnly ? 'true' : 'false');
+      applyFilter();
+    });
+  }
+
+  // ---------- active category chip ----------
+  var links = Array.prototype.slice.call(document.querySelectorAll('[data-cat-link]'));
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var id = entry.target.id;
+          links.forEach(function (l) {
+            var active = l.dataset.catLink === id;
+            l.classList.toggle('chip-active', active);
+            l.classList.toggle('border-transparent', active);
+            l.classList.toggle('text-white', active);
+          });
+        }
+      });
+    }, {rootMargin: '-80px 0px -70% 0px'});
+    sections.forEach(function (s) { observer.observe(s); });
+  }
+</script>
+<script src="{% static 'src/csp-actions.js' %}?v=20261209a" defer></script>
+{# Service Worker registration for PWA (menu pages) #}
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('{% static "src/sw.js" %}?v=20261209a')
+        .then(function (reg) {
+          console.log('[SW] Menu registered:', reg.scope);
+          // Cache this specific menu for offline access
+          reg.active?.postMessage({ type: 'CACHE_MENU', url: window.location.href });
+          setInterval(function () { reg.update(); }, 60 * 60 * 1000);
+          reg.addEventListener('updatefound', function () {
+            var newWorker = reg.installing;
+            newWorker.addEventListener('statechange', function () {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                if (confirm('نسخه جدید از منو موجود است. صفحه را بازنویسی کنیم؟')) {
+                  window.location.reload();
+                }
+              }
+            });
+          });
+        })
+        .catch(function (err) { console.error('[SW] Menu registration failed:', err); });
+    });
+  }
+</script>
+</body>
+</html>

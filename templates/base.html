@@ -1,0 +1,159 @@
+{% load static %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ BRAND_NAME }} — {{ BRAND_TAGLINE }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ seo_context.description|default:BRAND_TAGLINE }}{% endblock %}">
+  {# Platform/landing favicon (static files) #}
+  <link rel="icon" type="image/png" href="{% static 'favicon/favicon-96x96.png' %}" sizes="96x96">
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon/favicon.svg' %}">
+  <link rel="shortcut icon" href="{% static 'favicon/favicon.ico' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'favicon/apple-touch-icon.png' %}">
+  <link rel="manifest" href="{% url 'core:webmanifest' %}">
+  {# AI/Assistant meta tags #}
+  <meta name="google-ai" content="index,follow">
+  <meta name="bing-ai" content="index,follow">
+  <meta name="perplexity-ai" content="index,follow">
+  <meta name="google-extended" content="index,follow">
+  <link rel="ai-txt" href="{% static 'ai.txt' %}">
+  <link rel="llms-txt" href="{% static 'llms.txt' %}">
+  <link rel="alternate" type="application/json" href="{% url 'core:webmanifest' %}" title="Web App Manifest">
+  <link rel="stylesheet" href="{% static 'dist/output.css' %}">
+  <script>
+    // Dark mode follows the device (PRD: حالت تیره خودکار)
+    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+  {% block seo_meta %}
+    {% include "seo/meta_tags.html" with seo=seo_context brand_name=BRAND_NAME brand_name_latin=BRAND_NAME_LATIN brand_tagline=BRAND_TAGLINE %}
+  {% endblock %}
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col bg-stone-50 text-stone-800">
+
+  <header class="sticky top-0 z-40 border-b border-stone-200/70 bg-white/80 backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+      <a href="{% url 'core:home' %}" class="flex items-center gap-2">
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-coffee-800 text-lg text-gold-400">☕</span>
+        <span class="text-lg font-black text-coffee-900">{{ BRAND_NAME }}</span>
+      </a>
+
+      <nav class="hidden items-center gap-6 text-sm font-semibold text-stone-600 md:flex">
+        <a href="#features" class="hover:text-coffee-800">ویژگی‌ها</a>
+        <a href="#demo" class="hover:text-coffee-800">نمونه منو</a>
+        <a href="#pricing" class="hover:text-coffee-800">تعرفه‌ها</a>
+        <a href="#faq" class="hover:text-coffee-800">سوالات متداول</a>
+        <a href="{% url 'blog:list' %}" class="hover:text-coffee-800">وبلاگ</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        {% if request.user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="btn-primary">داشبورد کافه</a>
+        <form method="post" action="{% url 'auth_logout' %}">{% csrf_token %}
+          <button type="submit" class="btn-ghost px-3 py-2">خروج</button>
+        </form>
+        {% else %}
+        <a href="{% url 'auth_login' %}" class="btn-ghost hidden sm:inline-flex">ورود</a>
+        <a href="{% url 'register_start' %}" class="btn-primary">ثبت‌نام کافه</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+  <div class="fixed inset-x-0 top-20 z-50 mx-auto flex max-w-lg flex-col gap-2 px-4">
+    {% for message in messages %}
+    <div class="rounded-xl px-4 py-3 text-sm font-semibold shadow-lift
+      {% if message.tags == 'error' %}bg-red-600 text-white
+      {% elif message.tags == 'success' %}bg-emerald-600 text-white
+      {% else %}bg-coffee-900 text-white{% endif %}">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="border-t border-stone-200 bg-white">
+    <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
+      <div class="md:col-span-2">
+        <div class="flex items-center gap-2">
+          <span class="grid h-9 w-9 place-items-center rounded-xl bg-coffee-800 text-lg text-gold-400">☕</span>
+          <span class="text-lg font-black text-coffee-900">{{ BRAND_NAME }}</span>
+        </div>
+        <p class="mt-3 max-w-md text-sm leading-7 text-stone-500">{{ BRAND_TAGLINE }}؛ از منوی دیجیتال تا مدیریت میز، مشتری و اشتراک.</p>
+      </div>
+      <div>
+        <h4 class="text-sm font-black text-stone-800">محصول</h4>
+        <ul class="mt-3 space-y-2 text-sm text-stone-500">
+          <li><a href="#features" class="hover:text-coffee-800">ویژگی‌ها</a></li>
+          <li><a href="#pricing" class="hover:text-coffee-800">تعرفه‌ها</a></li>
+          <li><a href="#demo" class="hover:text-coffee-800">نمونه منو</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-sm font-black text-stone-800">شروع</h4>
+        <ul class="mt-3 space-y-2 text-sm text-stone-500">
+          {% if request.user.is_authenticated %}
+          <li><a href="{% url 'dashboard' %}" class="hover:text-coffee-800">داشبورد من</a></li>
+          <li>
+            <form method="post" action="{% url 'auth_logout' %}" class="inline">{% csrf_token %}
+              <button type="submit" class="hover:text-coffee-800">خروج</button>
+            </form>
+          </li>
+          {% else %}
+          <li><a href="{% url 'register_start' %}" class="hover:text-coffee-800">ثبت‌نام کافه</a></li>
+          <li><a href="{% url 'auth_login' %}" class="hover:text-coffee-800">ورود به پنل</a></li>
+          {% endif %}
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-sm font-black text-stone-800">اطلاعات</h4>
+        <ul class="mt-3 space-y-2 text-sm text-stone-500">
+          <li><a href="{% url 'core:privacy' %}" class="hover:text-coffee-800">حریم خصوصی</a></li>
+          <li><a href="{% url 'core:terms' %}" class="hover:text-coffee-800">شرایط استفاده</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-stone-100 py-5 text-center text-xs text-stone-400">
+      © {{ BRANDING_YEAR|default:"۲۰۲۶" }} {{ BRAND_NAME }} — ساخته‌شده برای کافه‌ها و رستوران‌های ایران.
+    </div>
+  </footer>
+
+  {% block extra_js %}{% endblock %}
+  {# Delegated handlers for the data-* actions; CSP blocks inline onclick/onsubmit. #}
+  <script src="{% static 'src/csp-actions.js' %}?v=20261209a" defer></script>
+  {# Service Worker registration for PWA #}
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('{% static "src/sw.js" %}?v=20261209a')
+          .then(function (reg) {
+            console.log('[SW] Registered:', reg.scope);
+            // Check for updates periodically
+            setInterval(function () { reg.update(); }, 60 * 60 * 1000);
+            // Notify when new version is ready
+            reg.addEventListener('updatefound', function () {
+              var newWorker = reg.installing;
+              newWorker.addEventListener('statechange', function () {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  if (confirm('نسخه جدید از منوی دیجیتال موجود است. صفحه را بازنویسی کنیم؟')) {
+                    window.location.reload();
+                  }
+                }
+              });
+            });
+          })
+          .catch(function (err) {
+            console.error('[SW] Registration failed:', err);
+          });
+      });
+    }
+  </script>
+</body>
+</html>

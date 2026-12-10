@@ -1,0 +1,74 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}پیشنمایش {{ campaign.name }}{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <a href="{% url 'campaign_list' %}" class="text-xs font-bold muted text-stone-400">← بازگشت به کمپینها</a>
+    <h1 class="mt-1 text-xl font-black text-coffee-950">پیشنمایش: {{ campaign.name }}</h1>
+    <p class="mt-1 text-sm text-stone-500">گیرندگانی که رضایت تبلیغات دارند و شرایط عدم مراجعه را دارند.</p>
+  </div>
+  <a href="{% url 'campaign_edit' campaign.pk %}" class="btn-outline">ویرایش کمپین</a>
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <div class="card p-6 lg:col-span-2">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="font-black text-coffee-900">گیرندگان واجد شرایط</h2>
+      <span class="badge bg-coffee-100 text-coffee-800">{{ recipient_count|fa_int }} نفر</span>
+    </div>
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full text-right text-sm">
+        <thead class="bg-stone-50 text-xs text-stone-500">
+          <tr>
+            <th class="table-th">مشتری</th>
+            <th class="table-th">موبایل</th>
+            <th class="table-th">سطح</th>
+            <th class="table-th">امتیاز</th>
+            <th class="table-th">آخرین سفارش</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-100">
+          {% for profile in recipients %}
+          <tr>
+            <td class="table-td font-bold">{{ profile.display_name }}</td>
+            <td class="table-td" dir="ltr">{{ profile.phone }}</td>
+            <td class="table-td"><span class="badge bg-stone-100 text-stone-600">{{ profile.get_tier_display }}</span></td>
+            <td class="table-td">{{ profile.points|fa_int }}</td>
+            <td class="table-td text-xs muted text-stone-400">{{ profile.last_order_at|jalali|default:'—' }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="table-td py-10 text-center muted text-stone-400">هیچ گیرندهای یافت نشد.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if recipient_count > 100 %}<p class="mt-3 text-xs muted text-stone-400">۱۰۰ نفر اول نمایش داده شدند.</p>{% endif %}
+  </div>
+
+  <div class="space-y-6">
+    <div class="card p-6">
+      <h2 class="font-black text-coffee-900">متن کمپین</h2>
+      <dl class="mt-4 space-y-2 text-sm">
+        <div class="flex justify-between"><dt class="muted text-stone-500">وضعیت</dt><dd class="font-bold">{{ campaign.get_status_display }}</dd></div>
+        <div class="flex justify-between"><dt class="muted text-stone-500">کد کوپن</dt><dd class="font-bold" dir="ltr">{{ campaign.coupon_code|default:'—' }}</dd></div>
+        <div class="flex justify-between"><dt class="muted text-stone-500">سهمیه ارسال</dt><dd class="font-bold">{{ campaign.sent_count|fa_int }} / {{ campaign.budget_sms|fa_int }}</dd></div>
+        <div class="flex justify-between"><dt class="muted text-stone-500">باقی مانده</dt><dd class="font-bold">{{ campaign.remaining_sms|fa_int }}</dd></div>
+      </dl>
+      <p class="mt-4 rounded-xl bg-stone-50 p-3 text-sm">{{ campaign.message }}</p>
+    </div>
+
+    <div class="card p-6">
+      <h2 class="font-black text-coffee-900">ثبت ارسال</h2>
+      <p class="mt-1 text-xs leading-5 muted text-stone-500">پیامکی ارسال نمیشود؛ فقط تعداد ارسال در سقف کمپین ثبت میگردد.</p>
+      <form method="post" class="mt-4 space-y-3">
+        {% csrf_token %}
+        <input type="number" name="count" class="input" min="0" max="{{ campaign.remaining_sms }}" value="{{ recipient_count }}">
+        <button class="btn-primary w-full" {% if not recipient_count or not campaign.remaining_sms %}disabled{% endif %}>ثبت ارسال</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

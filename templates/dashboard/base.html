@@ -1,0 +1,292 @@
+{% load static fa_extras %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}پنل مدیریت{% endblock %} — {{ panel_store.name|default:BRAND_NAME }}</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+  <link rel="stylesheet" href="{% static 'dist/output.css' %}?v=20261130a">
+  <link rel="stylesheet" href="{% static 'src/jalali.css' %}?v=20261130a">
+  <link rel="stylesheet" href="{% static 'src/dashboard-glass.css' %}?v=20261206a">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="dash-shell min-h-screen text-stone-800">
+<div class="relative flex min-h-screen">
+
+  <!-- ======================= Sidebar ======================= -->
+  <aside id="sidebar" aria-label="ناوی پنل مدیریت" class="dash-sidebar fixed inset-y-0 right-0 z-40 flex w-72 translate-x-full flex-col transition-transform duration-300 lg:static lg:translate-x-0">
+    <div class="flex h-[4.5rem] shrink-0 items-center gap-3 border-b border-white/60 px-5">
+      <span class="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-coffee-800 to-coffee-950 text-lg text-gold-300 shadow-soft">☕</span>
+      <div class="min-w-0">
+        <p class="truncate text-sm font-black text-coffee-950">{{ panel_store.name }}</p>
+        <p class="truncate text-[11px] font-medium text-stone-500" dir="ltr">{{ panel_store.slug }}.{{ request.get_host|default:'menu' }}</p>
+      </div>
+    </div>
+
+    <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-4 text-sm font-semibold">
+      <a href="{% url 'dashboard' %}" class="nav-item {% if panel_section == 'overview' %}nav-active{% endif %}">
+        <span>🏠</span> داشبورد
+      </a>
+
+      <p class="px-3 pb-1 pt-4 text-[11px] font-black tracking-wider text-stone-400">منو</p>
+      {% if panel_can.menu_manage %}
+      <a href="{% url 'category_list' %}" class="nav-item {% if panel_section == 'categories' %}nav-active{% endif %}">
+        <span>📂</span> دسته‌بندی‌ها
+      </a>
+      <a href="{% url 'product_list' %}" class="nav-item {% if panel_section == 'products' %}nav-active{% endif %}">
+        <span>🍽️</span> محصولات
+      </a>
+      <a href="{% url 'catalog_review_list' %}" class="nav-item {% if panel_section == 'reviews' %}nav-active{% endif %}">
+        <span>⭐</span> نظرات مشتریان
+      </a>
+      {% endif %}
+      {% if panel_can.modifiers_manage %}
+      <a href="{% url 'modifier_list' %}" class="nav-item {% if panel_section == 'modifiers' %}nav-active{% endif %}">
+        <span>➕</span> افزودنی‌ها
+      </a>
+      {% endif %}
+
+      <p class="px-3 pb-1 pt-4 text-[11px] font-black tracking-wider text-stone-400">عملیات</p>
+      {% if panel_can.orders_view %}
+      <a href="{% url 'order_list' %}" class="nav-item {% if panel_section == 'orders' %}nav-active{% endif %}">
+        <span>🧾</span> سفارشها
+      </a>
+      {% endif %}
+      {% if panel_can.kitchen_view %}
+      <a href="{% url 'kitchen_board' %}" class="nav-item {% if panel_section == 'kitchen' %}nav-active{% endif %}">
+        <span>👨‍🍳</span> آشپزخانه
+      </a>
+      {% endif %}
+      {% if panel_can.delivery_manage %}
+      <a href="{% url 'delivery_board' %}" class="nav-item {% if panel_section == 'delivery' %}nav-active{% endif %}">
+        <span>🛵</span> ارسال و پیک
+      </a>
+      {% endif %}
+      {% if panel_courier_here %}
+      <a href="{% url 'courier_orders' %}" class="nav-item">
+        <span>📦</span> سفارشهای پیک من
+      </a>
+      {% endif %}
+      {% if panel_can.inventory_view %}
+      <a href="{% url 'inventory_ingredient_list' %}" class="nav-item {% if panel_section == 'inventory' %}nav-active{% endif %}">
+        <span>📦</span> انبار و مواد اولیه
+      </a>
+      {% endif %}
+      {% if panel_can.reservations_manage %}
+      <a href="{% url 'reservation_list' %}" class="nav-item {% if panel_section == 'reservations' %}nav-active{% endif %}">
+        <span>🗓</span> رزرو میز
+      </a>
+      {% endif %}
+      {% if panel_can.tables_view %}
+      <a href="{% url 'table_list' %}" class="nav-item {% if panel_section == 'tables' %}nav-active{% endif %}">
+        <span>🪑</span> میزها و QR
+      </a>
+      {% endif %}
+      {% if panel_can.theme_manage %}
+      <a href="{% url 'theme_editor' %}" class="nav-item {% if panel_section == 'theme' %}nav-active{% endif %}">
+        <span>🎨</span> ظاهر منو
+      </a>
+      {% endif %}
+      {% if panel_can.staff_manage %}
+      <a href="{% url 'staff_list' %}" class="nav-item {% if panel_section == 'staff' %}nav-active{% endif %}">
+        <span>👥</span> کارکنان
+      </a>
+      <a href="{% url 'staff_shifts' %}" class="nav-item {% if panel_section == 'shifts' %}nav-active{% endif %}">
+        <span>🕒</span> برنامه شیفت‌ها
+      </a>
+      {% endif %}
+
+      <p class="px-3 pb-1 pt-4 text-[11px] font-black tracking-wider text-stone-400">کسب و کار</p>
+      {% if panel_can.coupons_manage and panel_membership.role != 'staff' %}
+      <a href="{% url 'coupon_list' %}" class="nav-item {% if panel_section == 'discounts' %}nav-active{% endif %}">
+        <span>🎟️</span> تخفیف و کوپن
+      </a>
+      {% endif %}
+      {% if panel_can.loyalty_manage and panel_membership.role != 'staff' %}
+      <a href="{% url 'loyalty_customer_list' %}" class="nav-item {% if panel_section == 'loyalty' %}nav-active{% endif %}">
+        <span>💎</span> مشتریان و وفاداری
+      </a>
+      {% endif %}
+      {% if panel_can.analytics_view %}
+      <a href="{% url 'analytics_report' %}" class="nav-item {% if panel_section == 'analytics' %}nav-active{% endif %}">
+        <span>📊</span> گزارش و تحلیل
+      </a>
+      {% endif %}
+      {% if panel_can.assistant_use %}
+      <a href="{% url 'assistant_page' %}" class="nav-item {% if panel_section == 'assistant' %}nav-active{% endif %}">
+        <span>✨</span> دستیار {{ BRAND_NAME }}
+      </a>
+      {% endif %}
+      {% if panel_can.billing_manage %}
+      <a href="{% url 'billing_overview' %}" class="nav-item {% if panel_section == 'billing' %}nav-active{% endif %}">
+        <span>💳</span> اشتراک و پرداخت
+      </a>
+      <a href="{% url 'domain_list' %}" class="nav-item {% if panel_section == 'domain' %}nav-active{% endif %}">
+        <span>🌐</span> دامنه اختصاصی
+      </a>
+      {% endif %}
+      {% if panel_can.settings_manage %}
+      <a href="{% url 'order_settings' %}" class="nav-item {% if panel_section == 'order_settings' %}nav-active{% endif %}">
+        <span>💰</span> تنظیمات سفارش و پرداخت
+      </a>
+      <a href="{% url 'store_settings' %}" class="nav-item {% if panel_section == 'settings' %}nav-active{% endif %}">
+        <span>⚙️</span> تنظیمات فروشگاه
+      </a>
+      <a href="{% url 'notification_settings' %}" class="nav-item {% if panel_section == 'notifications' %}nav-active{% endif %}">
+        <span>🔔</span> اعلانهای سفارش
+      </a>
+      {% endif %}
+    </nav>
+
+    <div class="shrink-0 border-t border-white/60 bg-white/35 px-4 py-4 backdrop-blur">
+      <a href="{% url 'profile_edit' %}"
+         class="mb-3 flex items-center justify-between gap-2 rounded-xl bg-white/70 px-3 py-2 text-xs font-black text-coffee-800 shadow-soft transition hover:bg-white">
+        <span>👤 پروفایل من</span>
+        <span class="text-stone-400">←</span>
+      </a>
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <p class="truncate font-bold text-stone-600">{{ request.user.first_name|default:request.user.phone|fa_num }}</p>
+          <p class="truncate text-[11px] text-stone-400">{{ panel_membership.get_role_display|default:'کاربر' }}</p>
+        </div>
+        <form method="post" action="{% url 'auth_logout' %}">{% csrf_token %}
+          <button type="submit" class="rounded-lg px-2 py-1 font-bold text-red-500 transition hover:bg-red-50">خروج</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+  <div id="sidebar-overlay" class="fixed inset-0 z-30 hidden bg-coffee-950/30 backdrop-blur-[2px] lg:hidden"></div>
+
+  <!-- ======================= Main ======================= -->
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="dash-header sticky top-0 z-20 flex h-[4.5rem] flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
+      <div class="flex items-center gap-2">
+        <button id="sidebar-toggle" class="btn-ghost grid h-10 w-10 place-items-center px-0 lg:hidden" aria-label="منو" aria-expanded="false" aria-controls="sidebar">☰</button>
+        <div class="hidden sm:block">
+          <p class="text-[11px] font-bold text-stone-500">پنل مدیریت</p>
+          <p class="text-sm font-black text-coffee-950">{{ panel_store.name }}</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        {% if panel_memberships|length > 1 %}
+        <select data-store-switch
+                class="input w-auto max-w-[10rem] py-2 text-xs font-bold sm:max-w-none">
+          {% for m in panel_memberships %}
+          <option value="{{ m.store.slug }}" {% if m.store.pk == panel_store.pk %}selected{% endif %}>
+            {{ m.store.name }}
+          </option>
+          {% endfor %}
+        </select>
+        {% endif %}
+        <a href="{% url 'menu_page' panel_store.slug %}?preview=1" target="_blank"
+           class="btn-outline hidden px-3 py-2 text-xs sm:inline-flex">👁 پیش‌نمایش منو</a>
+        <button id="live-sound-toggle" type="button"
+                class="grid h-10 w-10 place-items-center rounded-xl border border-white/70 bg-white/70 text-sm font-black text-coffee-800 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:bg-white"
+                aria-label="آلارم صوتی اعلانها" aria-pressed="true" title="آلارم صوتی">🔔</button>
+        {% if panel_can.settings_manage %}
+        <a href="{% url 'store_settings' %}" class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-coffee-800 to-coffee-950 text-sm font-black text-gold-300 shadow-soft">
+          {{ request.user.phone|slice:'-2:'|fa_num }}
+        </a>
+        {% else %}
+        <span class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-coffee-800 to-coffee-950 text-sm font-black text-gold-300 shadow-soft">
+          {{ request.user.phone|slice:'-2:'|fa_num }}
+        </span>
+        {% endif %}
+        <form method="post" action="{% url 'auth_logout' %}" class="m-0">{% csrf_token %}
+          <button type="submit" class="inline-flex h-10 items-center justify-center rounded-xl border border-red-200/70 bg-white/70 px-3 text-xs font-bold text-red-600 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:bg-red-50 hover:text-red-700" aria-label="خروج از حساب" title="خروج">خروج</button>
+        </form>
+      </div>
+    </header>
+
+    {% if messages %}
+    <div class="px-4 pt-4 sm:px-6">
+      {% for message in messages %}
+      <div role="alert" class="mb-2 rounded-2xl border px-4 py-3 text-sm font-semibold shadow-sm backdrop-blur
+        {% if message.tags == 'error' %}border-red-200/70 bg-red-50/80 text-red-700
+        {% elif message.tags == 'success' %}border-emerald-200/70 bg-emerald-50/80 text-emerald-700
+        {% else %}border-coffee-100/80 bg-white/70 text-coffee-800{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="dash-main flex-1 p-4 sm:p-6 lg:p-8">
+      <div class="mx-auto max-w-7xl">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+  const toggle = document.getElementById('sidebar-toggle');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  function setSidebar(open) {
+    sidebar.classList.toggle('translate-x-full', open);
+    overlay.classList.toggle('hidden', !open);
+    if (toggle) { toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  }
+  function closeSidebar() { setSidebar(false); }
+  toggle?.addEventListener('click', () => setSidebar(!sidebar.classList.contains('translate-x-full')));
+  overlay?.addEventListener('click', closeSidebar);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sidebar.classList.contains('translate-x-full')) { setSidebar(false); }
+  });
+</script>
+<script>
+  /* ARIA: mark the sidebar entry of the active section as current (nav). */
+  document.querySelectorAll('.nav-item').forEach(function (item) {
+    if (item.classList.contains('nav-active')) { item.setAttribute('aria-current', 'page'); }
+  });
+</script>
+<script>
+  window.KAFEYAR_DASHBOARD_LIVE = {
+    storeSlug: "{{ panel_store.slug|default:''|escapejs }}",
+    ordersUrl: "{% url 'order_list' %}",
+    reservationsUrl: "{% url 'reservation_list' %}",
+    kitchenUrl: "{% url 'kitchen_board' %}",
+    deliveryBoardUrl: "{% url 'delivery_board' %}",
+    statusUrl: "{% url 'order_set_status' 0 %}",
+    paymentUrl: "{% url 'order_set_payment' 0 %}",
+    reservationStatusUrl: "{% url 'reservation_set_status' 0 %}",
+    canSetStatus: {{ panel_can.orders_status|yesno:'true,false' }},
+    canKitchenStatus: {{ panel_can.orders_kitchen_status|yesno:'true,false' }},
+    canManagePayment: {{ panel_can.payments_manage|yesno:'true,false' }},
+    canManageDelivery: {{ panel_can.delivery_manage|yesno:'true,false' }},
+    canManageReservations: {{ panel_can.reservations_manage|yesno:'true,false' }}
+  };
+</script>
+<script src="{% static 'src/jalali.js' %}?v=20261130a" defer></script>
+<script src="{% static 'src/dashboard-live.js' %}?v=20261130h" defer></script>
+{# Delegated handlers for the data-* actions; CSP blocks inline onclick/onsubmit. #}
+<script src="{% static 'src/csp-actions.js' %}?v=20261209a" defer></script>
+{# Service Worker registration for PWA (dashboard) #}
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('{% static "src/sw.js" %}?v=20261209a')
+        .then(function (reg) {
+          console.log('[SW] Dashboard registered:', reg.scope);
+          setInterval(function () { reg.update(); }, 60 * 60 * 1000);
+          reg.addEventListener('updatefound', function () {
+            var newWorker = reg.installing;
+            newWorker.addEventListener('statechange', function () {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                // Dashboard shows a toast instead of confirm
+                document.dispatchEvent(new CustomEvent('sw-update-ready', { detail: { registration: reg } }));
+              }
+            });
+          });
+        })
+        .catch(function (err) { console.error('[SW] Dashboard registration failed:', err); });
+    });
+  }
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

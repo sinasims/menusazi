@@ -1,0 +1,163 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}گزارش فروش{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">گزارش فروش</h1>
+    <p class="mt-1 text-sm text-stone-500">عملکرد فروشگاه «{{ panel_store.name }}» براساس زمان تهران</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    {% for option in ranges %}
+    <a href="?days={{ option }}"
+       class="btn-outline px-3 py-1.5 text-xs {% if days == option %}btn-primary{% endif %}">
+      {{ option }} روز
+    </a>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- KPI cards -->
+<div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="card p-5">
+    <p class="text-xs font-bold text-stone-400">فروش {{ days }} روز اخیر</p>
+    <p class="mt-1 text-2xl font-black text-coffee-900">{{ total_sales|fa_money }}</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-xs font-bold text-stone-400">تعداد سفارش</p>
+    <p class="mt-1 text-2xl font-black text-coffee-900">{{ total_orders|fa_num }}</p>
+    <p class="mt-1 text-xs text-stone-500">{{ paid_orders|fa_num }} سفارش پرداخت شده</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-xs font-bold text-stone-400">میانگین مبلغ سفارش</p>
+    <p class="mt-1 text-2xl font-black text-coffee-900">{{ average_order|fa_money }}</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-xs font-bold text-stone-400">مشتریان تکراری</p>
+    <p class="mt-1 text-2xl font-black text-coffee-900">{{ repeat_customers|length|fa_num }}</p>
+    <p class="mt-1 text-xs text-stone-500">بیش از یک سفارش معتبر</p>
+  </div>
+</div>
+
+<!-- CSS-only bar chart (no JavaScript / chart library) -->
+<div class="card mt-6 p-5">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="font-black text-coffee-900">روند فروش روزانه</h2>
+    <p class="text-xs text-stone-500">بیشترین روز: {{ peak|fa_money }}</p>
+  </div>
+  <div style="display: flex; align-items: flex-end; gap: 4px; height: 230px; overflow-x: auto; direction: ltr; border-bottom: 1px solid #e7e5e4; padding-top: 12px;">
+    {% for day in daily %}
+    <div style="flex: 1 0 16px; min-width: 16px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;"
+         title="{{ day.jalali_date }} — {{ day.orders|fa_num }} سفارش — {{ day.total|fa_money }}">
+      <div style="width: 100%; height: {{ day.bar_height }}%; background-color: #b1744c; border-radius: 6px 6px 0 0;"></div>
+      <span style="font-size: 10px; color: #78716c; line-height: 16px; direction: ltr;">
+        {% if day.show_label %}{{ day.label|fa_num }}{% else %}&nbsp;{% endif %}
+      </span>
+    </div>
+    {% empty %}
+    <p class="text-sm text-stone-500">دادهای برای نمایش وجود ندارد.</p>
+    {% endfor %}
+  </div>
+  <p class="mt-2 text-[11px] text-stone-400">هر ستون یک روز است؛ ارتفاع ستون متناسب با مبلغ فروش همان روز میباشد.</p>
+</div>
+
+<!-- Product tables -->
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+  <div class="card p-5">
+    <h2 class="font-black text-coffee-900">پرفروشترین محصولات</h2>
+    <div class="mt-3 overflow-x-auto">
+      <table class="w-full text-right text-sm">
+        <thead>
+          <tr class="border-b border-stone-200 text-xs text-stone-500">
+            <th class="py-2">محصول</th><th class="py-2">تعداد</th><th class="py-2">درآمد</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in top_products %}
+          <tr class="border-b border-stone-100">
+            <td class="py-2 font-semibold">{{ item.name }}</td>
+            <td class="py-2">{{ item.qty|fa_num }}</td>
+            <td class="py-2">{{ item.revenue|fa_money }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="py-3 text-stone-500">فروشی ثبت نشده است.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card p-5">
+    <h2 class="font-black text-coffee-900">کمفروشترین محصولات</h2>
+    <p class="mt-1 text-xs text-stone-500">محصولات منتشرشده براساس فروش {{ days }} روز اخیر</p>
+    <div class="mt-3 overflow-x-auto">
+      <table class="w-full text-right text-sm">
+        <thead>
+          <tr class="border-b border-stone-200 text-xs text-stone-500">
+            <th class="py-2">محصول</th><th class="py-2">تعداد</th><th class="py-2">درآمد</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in slow_products %}
+          <tr class="border-b border-stone-100">
+            <td class="py-2 font-semibold">{{ item.name }}</td>
+            <td class="py-2">{{ item.qty|fa_num }}</td>
+            <td class="py-2">{{ item.revenue|fa_money }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="py-3 text-stone-500">محصول منتشرشدهای وجود ندارد.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Breakdowns -->
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+  <div class="card p-5">
+    <h2 class="font-black text-coffee-900">وضعیت سفارشها</h2>
+    <div class="mt-3 overflow-x-auto">
+      <table class="w-full text-right text-sm">
+        <thead>
+          <tr class="border-b border-stone-200 text-xs text-stone-500">
+            <th class="py-2">وضعیت</th><th class="py-2">تعداد</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in status_breakdown %}
+          <tr class="border-b border-stone-100">
+            <td class="py-2">{{ item.label }}</td>
+            <td class="py-2">{{ item.count|fa_num }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card p-5">
+    <h2 class="font-black text-coffee-900">روشهای پرداخت</h2>
+    <div class="mt-3 overflow-x-auto">
+      <table class="w-full text-right text-sm">
+        <thead>
+          <tr class="border-b border-stone-200 text-xs text-stone-500">
+            <th class="py-2">روش</th><th class="py-2">تعداد</th><th class="py-2">مبلغ</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in payment_breakdown %}
+          <tr class="border-b border-stone-100">
+            <td class="py-2">{{ item.label }}</td>
+            <td class="py-2">{{ item.count|fa_num }}</td>
+            <td class="py-2">{{ item.total|fa_money }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

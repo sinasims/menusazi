@@ -1,0 +1,54 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}سابقه مصرف کوپنها{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">سابقه مصرف کوپنها</h1>
+    <p class="mt-1 text-sm text-stone-500">هر مصرف، مبلغ تخفیف و سفارش مربوط به آن را نشان میدهد.</p>
+  </div>
+  <a href="{% url 'coupon_list' %}" class="btn-outline">مدیریت کوپنها</a>
+</div>
+
+<form method="get" class="mt-5 flex flex-wrap items-center gap-2">
+  <input type="search" name="q" value="{{ query }}" placeholder="کد کوپن یا موبایل مشتری"
+         class="input w-full sm:w-72">
+  <button type="submit" class="btn-primary">جستجو</button>
+  <a href="{% url 'coupon_usages' %}" class="btn-ghost">پاک کردن</a>
+</form>
+
+<div class="card mt-5 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-right text-sm">
+      <thead class="bg-stone-50 text-xs text-stone-500">
+        <tr>
+          <th class="table-th">کد کوپن</th>
+          <th class="table-th">موبایل</th>
+          <th class="table-th">تخفیف</th>
+          <th class="table-th">سفارش</th>
+          <th class="table-th">زمان</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+        {% for use in uses %}
+        <tr class="hover:bg-stone-50">
+          <td class="table-td font-bold" dir="ltr">{{ use.coupon.code }}</td>
+          <td class="table-td" dir="ltr">{{ use.phone|fa_num }}</td>
+          <td class="table-td font-black">{{ use.amount|fa_int }} <span class="text-[10px] font-normal text-stone-400">تومان</span></td>
+          <td class="table-td font-bold">{% if use.order %}{{ use.order.display_number }}{% else %}—{% endif %}</td>
+          <td class="table-td text-[11px] text-stone-400">{{ use.created_at|jalali_time }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="table-td py-12 text-center text-sm text-stone-400">
+            مصرفی برای کوپنها ثبت نشده است.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

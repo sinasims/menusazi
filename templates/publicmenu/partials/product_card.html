@@ -1,0 +1,111 @@
+{% load fa_extras %}
+{% comment %}
+One product card — rendered by both the category sections and the
+«پرفروش‌ترین‌ها» section. Expects ``p`` (a Product with ``menu_sales``
+stamped by the view) in the context; everything else is inherited.
+{% endcomment %}
+      <article class="surface mlx-card{% if card_variant == 'bestseller' %} mlx-card--sm{% endif %}"
+               data-product data-name="{{ p.name }}" data-id="{{ p.pk }}"
+               data-price="{{ p.effective_price|floatformat:0 }}"
+               data-sales="{{ p.menu_sales|default:0 }}"
+               data-rating="{{ p.menu_rating|default:'' }}"
+               data-rating-count="{{ p.menu_rating_count|default:0 }}"
+               {% if p.menu_reviews %}data-review-quote="{{ p.menu_reviews.0.comment|truncatechars:110|escapejs }}"
+               data-review-rating="{{ p.menu_reviews.0.rating }}"
+               data-review-name="{{ p.menu_reviews.0.name|escapejs }}"
+               data-review-at="{{ p.menu_reviews.0.at|escapejs }}"{% endif %}
+               {% if p.stock is not None %}data-stock="{{ p.stock }}"{% endif %}
+               data-model-url="{% if p.model_3d %}{{ p.model_3d.url }}{% endif %}"
+               {% if p.tags %}data-tags="{% for t in p.tags %}{{ t }},{% endfor %}"{% endif %}>
+        <div class="mlx-media">
+          <span class="mlx-spotlight"></span>
+          {% if p.image %}
+          <img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async">
+          {% else %}
+          <svg class="mlx-placeholder mlx-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cup"></use></svg>
+          {% endif %}
+          <button class="mlx-fav fav-btn" type="button" data-fav="{{ p.pk }}" aria-label="افزودن {{ p.name }} به علاقهمندیها">🤍</button>
+          <button class="mlx-detail" type="button" data-detail aria-label="مشاهده جزئیات {{ p.name }}">
+            <svg class="mlx-icon mlx-icon--sm"><use href="#i-eye"></use></svg> جزئیات
+          </button>
+          {% if p.is_on_sale %}<span class="mlx-sale">تخفیف</span>{% endif %}
+          {% if p.stock == 0 or not p.is_available %}
+          <span class="mlx-oos">{% if p.stock == 0 %}ناموجود{% else %}غیرفعال{% endif %}</span>
+          {% endif %}
+        </div>
+
+        <div class="mlx-card-body">
+          <div class="mlx-tags">
+            {% if p.stock and p.stock < 5 %}
+            <span class="mlx-tag mlx-tag--low" data-lowstock="1">فقط {{ p.stock|fa_num }} دونه باقی مونده</span>
+            {% endif %}
+            {% for tag in p.tags %}<span class="mlx-tag">{{ tag }}</span>{% endfor %}
+            {% for a in p.allergens %}<span class="mlx-allergen">⚠ {{ a }}</span>{% endfor %}
+            {% if p.menu_sales > 0 %}<span class="mlx-tag mlx-tag--hot">★ {{ p.menu_sales|fa_num }} فروش</span>{% endif %}
+          </div>
+          <h3>{{ p.name }}</h3>
+          {% if p.description %}<p class="mlx-desc">{{ p.description }}</p>{% endif %}
+          <div class="mlx-meta">
+            {% if p.menu_rating_count %}
+            <span class="mlx-rating">
+              <svg class="mlx-icon mlx-icon--sm" aria-hidden="true"><use href="#i-star"></use></svg>
+              <b>{{ p.menu_rating|floatformat:1|fa_num }}</b>
+              <small>({{ p.menu_rating_count|fa_num }} نظر)</small>
+              <span class="visually-hidden">میانگین امتیاز {{ p.menu_rating|floatformat:1|fa_num }} از ۵ بر اساس {{ p.menu_rating_count|fa_num }} نظر</span>
+            </span>
+            {% endif %}
+            {% if p.prep_time_minutes %}<span><svg class="mlx-icon mlx-icon--sm"><use href="#i-clock"></use></svg> {{ p.prep_time_minutes|fa_num }} دقیقه</span>{% endif %}
+            {% if p.model_3d %}<span><svg class="mlx-icon mlx-icon--sm"><use href="#i-cube"></use></svg> مدل سهبعدی</span>{% endif %}
+          </div>
+
+          {% if p.variants.all %}
+          <div class="mlx-variants">
+            {% for v in p.variants.all|dictsortreversed:"is_active" %}{% if v.is_active %}
+            <button type="button" class="variant-option"
+                    data-selected="{% if forloop.first %}1{% else %}0{% endif %}"
+                    data-variant-id="{{ v.pk }}" data-variant-price="{{ v.price_delta|floatformat:0 }}"
+                    data-product-scope="{{ p.pk }}">
+              {{ v.name }}{% if v.price_delta %} +{{ v.price_delta|fa_int }}{% endif %}
+            </button>
+            {% endif %}{% endfor %}
+          </div>
+          {% endif %}
+
+          {% if p.modifier_groups.all %}
+          <details class="mlx-mods">
+            <summary>افزودنی‌ها و جزئیات ▾</summary>
+            <ul>
+              {% for group in p.modifier_groups.all %}
+              <li data-mod-group="{{ group.pk }}" data-mod-max="{{ group.max_select|default:1 }}"
+                  data-mod-required="{% if group.required %}1{% else %}0{% endif %}">
+                <span class="font-black" style="color:#e8ddca">{{ group.name }}</span>
+                <span style="color:#8d847c">({% if group.required %}اجباری · {% endif %}حداکثر {{ group.max_select|fa_num }})</span>
+                <div class="mlx-mod-options">
+                  {% for o in group.options.all %}{% if o.is_active %}
+                  <label>
+                    <input type="checkbox" class="mod-option"
+                           data-option-id="{{ o.pk }}" data-option-price="{{ o.price_delta|floatformat:0 }}"
+                           data-group-id="{{ group.pk }}" data-group-max="{{ group.max_select|default:1 }}">
+                    {{ o.name }}{% if o.price_delta %} +{{ o.price_delta|fa_int }}{% endif %}
+                  </label>
+                  {% endif %}{% endfor %}
+                </div>
+              </li>
+              {% endfor %}
+            </ul>
+          </details>
+          {% endif %}
+
+          <div class="mlx-card-foot">
+            <div class="mlx-price">
+              <b>{{ p.effective_price|fa_int }}</b>
+              <small>تومان {% if p.is_on_sale %}<s>{{ p.price|fa_int }}</s>{% endif %}</small>
+            </div>
+            {% if order_types and p.stock != 0 and p.is_available %}
+            <button type="button" class="mlx-add add-to-cart"
+                    data-add-id="{{ p.pk }}" data-add-name="{{ p.name }}"
+                    data-add-price="{{ p.effective_price|floatformat:0 }}">افزودن به سبد</button>
+            {% endif %}
+          </div>
+        </div>
+      </article>

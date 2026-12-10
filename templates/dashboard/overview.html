@@ -1,0 +1,159 @@
+﻿{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}داشبورد{% endblock %}
+
+{% block content %}
+{% if welcome %}
+<div class="dash-panel mb-6 border-emerald-200/60 bg-gradient-to-l from-emerald-50/90 to-white/70 p-5 sm:p-6">
+  <div class="flex flex-wrap items-start gap-4">
+    <div class="dash-icon bg-emerald-100/80 text-emerald-700">🎉</div>
+    <div class="min-w-0 flex-1">
+      <h2 class="text-base font-black text-emerald-900 sm:text-lg">خوش آمدید! فروشگاه شما آماده است.</h2>
+      <p class="mt-1 text-sm leading-7 text-emerald-800/80">
+        حالا نوبت ساخت منو است: اول دسته‌بندی و محصولات را اضافه کنید، سپس ظاهر منو را با برندتان هماهنگ کنید
+        و در نهایت کد QR میزها را دانلود و چاپ کنید.
+      </p>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="dash-panel mb-6 overflow-hidden p-5 sm:p-7">
+  <div class="pointer-events-none absolute -left-16 -top-16 h-40 w-40 rounded-full bg-gold-300/20 blur-3xl"></div>
+  <div class="pointer-events-none absolute bottom-0 left-1/3 h-24 w-48 rounded-full bg-coffee-200/20 blur-2xl"></div>
+  <div class="relative flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <span class="dash-kicker">نمای کلی • {{ panel_store.name }}</span>
+      <h1 class="mt-3 text-2xl font-black tracking-tight text-coffee-950 sm:text-3xl">سلام {{ request.user.first_name|default:request.user.phone|fa_num }} 👋</h1>
+      <p class="mt-2 max-w-2xl text-sm leading-7 text-stone-500">وضعیت فروشگاه، آدرس منو و قدم‌های بعدی را از اینجا مدیریت کنید.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="{% url 'menu_page' panel_store.slug %}?preview=1" target="_blank" class="btn-outline sm:hidden">پیش‌نمایش منو</a>
+      {% if panel_can.menu_manage %}
+      <a href="{% url 'product_new' %}" class="btn-primary">+ افزودن محصول</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  <div class="dash-stat">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="stat-label">محصولات</p>
+        <p class="stat-value">{{ stats.products|fa_num }}</p>
+      </div>
+      <span class="dash-icon">📦</span>
+    </div>
+    <p class="mt-3 text-xs font-medium text-stone-500"><span class="font-bold text-emerald-600">{{ stats.published|fa_num }}</span> منتشرشده</p>
+  </div>
+  <div class="dash-stat">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="stat-label">دسته‌بندی</p>
+        <p class="stat-value">{{ stats.categories|fa_num }}</p>
+      </div>
+      <span class="dash-icon">📂</span>
+    </div>
+    <p class="mt-3 text-xs text-stone-500">ساختار منوی فروشگاه</p>
+  </div>
+  <div class="dash-stat">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="stat-label">میزها</p>
+        <p class="stat-value">{{ stats.tables|fa_num }}</p>
+      </div>
+      <span class="dash-icon">🪑</span>
+    </div>
+    {% if panel_can.tables_view %}
+    <a href="{% url 'table_list' %}" class="mt-3 inline-flex text-xs font-bold text-coffee-700 transition hover:text-coffee-900">مدیریت QR →</a>
+    {% else %}
+    <p class="mt-3 text-xs text-stone-500">QR میزها</p>
+    {% endif %}
+  </div>
+  <div class="dash-stat">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="stat-label">اعضای تیم</p>
+        <p class="stat-value">{{ stats.staff|fa_num }}</p>
+      </div>
+      <span class="dash-icon">👥</span>
+    </div>
+    {% if panel_can.staff_manage %}
+    <a href="{% url 'staff_list' %}" class="mt-3 inline-flex text-xs font-bold text-coffee-700 transition hover:text-coffee-900">مدیریت کارکنان →</a>
+    {% else %}
+    <p class="mt-3 text-xs text-stone-500">دسترسی‌ها و نقش‌ها</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="mt-6 grid gap-6 xl:grid-cols-3">
+  <div class="dash-panel p-6 xl:col-span-2">
+    <div class="flex items-start gap-3">
+      <span class="dash-icon">🔗</span>
+      <div>
+        <h2 class="dash-section-title">آدرس منوی شما</h2>
+        <p class="dash-section-sub">این لینک را به مشتری‌ها بدهید یا کد QR میزها را چاپ کنید.</p>
+      </div>
+    </div>
+    <div class="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center">
+      <code dir="ltr" class="flex-1 overflow-x-auto rounded-2xl border border-stone-200/70 bg-white/70 px-4 py-3 text-sm font-bold text-coffee-800 shadow-sm">{{ menu_url }}</code>
+      <div class="flex flex-wrap gap-2">
+        <button data-copy="{{ menu_url }}" class="btn-outline">کپی لینک</button>
+        <a href="{% url 'qr_print' %}" target="_blank" class="btn-primary">چاپ QR میزها</a>
+      </div>
+    </div>
+    {% if not panel_store.is_featured %}
+    <div class="mt-5 rounded-2xl border border-gold-300/40 bg-gold-300/15 px-4 py-3 text-xs leading-6 text-gold-800">
+      💡 با تکمیل منو و درخواست از پشتیبانی، فروشگاه شما می‌تواند در لندینگ {{ BRAND_NAME }} هم نمایش شود.
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="dash-panel p-6">
+    <div class="flex items-start gap-3">
+      <span class="dash-icon">💳</span>
+      <div>
+        <h2 class="dash-section-title">اشتراک</h2>
+        <p class="mt-1 text-sm text-stone-500">وضعیت پلن فعال فروشگاه</p>
+      </div>
+    </div>
+    {% if subscription %}
+    <div class="mt-5 rounded-2xl border border-white/70 bg-white/55 p-4">
+      <p>
+        <span class="badge {% if subscription.is_current %}bg-emerald-100 text-emerald-700{% else %}bg-red-100 text-red-700{% endif %}">
+          {{ subscription.get_status_display }}
+        </span>
+      </p>
+      <p class="mt-3 text-sm text-stone-600">پلن <b class="text-coffee-900">{{ subscription.plan.name }}</b></p>
+      <p class="mt-1 text-xs text-stone-500">اعتبار تا {{ subscription.expires_at|jalali }}</p>
+    </div>
+    {% if panel_can.billing_manage %}
+    <a href="{% url 'billing_overview' %}" class="btn-accent mt-4 w-full">مدیریت اشتراک</a>
+    {% endif %}
+    {% else %}
+    <div class="mt-5 rounded-2xl border border-amber-200/70 bg-amber-50/70 p-4 text-sm text-amber-800">اشتراکی فعال نیست.</div>
+    {% if panel_can.billing_manage %}
+    <a href="{% url 'billing_overview' %}" class="btn-accent mt-4 w-full">فعال‌سازی اشتراک</a>
+    {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<div class="dash-panel mt-6 p-6">
+  <div class="flex items-start gap-3">
+    <span class="dash-icon">🚀</span>
+    <div>
+      <h2 class="dash-section-title">مسیر راه‌اندازی</h2>
+      <p class="dash-section-sub">چند قدم کوتاه تا آماده شدن کامل فروشگاه.</p>
+    </div>
+  </div>
+  <ol class="mt-5 grid gap-3 md:grid-cols-3">
+    <li class="rounded-2xl border border-white/70 bg-white/55 p-4"><div class="flex items-center gap-3"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full {% if stats.products > 0 %}bg-emerald-500 text-white{% else %}bg-stone-200/80 text-stone-600{% endif %} text-xs font-black">{% if stats.products > 0 %}✓{% else %}۱{% endif %}</span>{% if panel_can.menu_manage %}<a href="{% url 'category_list' %}" class="font-bold text-stone-700 transition hover:text-coffee-900">ساخت دسته‌بندی و محصولات منو</a>{% else %}<span class="font-bold text-stone-700">ساخت دسته‌بندی و محصولات منو</span>{% endif %}</div></li>
+    <li class="rounded-2xl border border-white/70 bg-white/55 p-4"><div class="flex items-center gap-3"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full {% if stats.tables > 0 %}bg-emerald-500 text-white{% else %}bg-stone-200/80 text-stone-600{% endif %} text-xs font-black">{% if stats.tables > 0 %}✓{% else %}۲{% endif %}</span>{% if panel_can.tables_view %}<a href="{% url 'table_list' %}" class="font-bold text-stone-700 transition hover:text-coffee-900">تعریف میزها و دانلود کد QR</a>{% else %}<span class="font-bold text-stone-700">تعریف میزها و دانلود کد QR</span>{% endif %}</div></li>
+    <li class="rounded-2xl border border-white/70 bg-white/55 p-4"><div class="flex items-center gap-3"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-stone-200/80 text-stone-600 text-xs font-black">۳</span>{% if panel_can.theme_manage %}<a href="{% url 'theme_editor' %}" class="font-bold text-stone-700 transition hover:text-coffee-900">هماهنگ‌کردن ظاهر منو با برندتان</a>{% else %}<span class="font-bold text-stone-700">هماهنگ‌کردن ظاهر منو با برندتان</span>{% endif %}</div></li>
+  </ol>
+</div>
+{% endblock %}
+

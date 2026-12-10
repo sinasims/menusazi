@@ -1,0 +1,75 @@
+{% extends 'platform/base.html' %}
+{% load fa_extras %}
+
+{% block title %}فروشگاه‌ها{% endblock %}
+{% block header %}مدیریت فروشگاه‌ها{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <form method="get" class="flex flex-wrap gap-2">
+    <input type="search" name="q" value="{{ query }}" placeholder="جست‌وجوی نام یا نامک…"
+           class="input w-52 py-2 text-sm">
+    <select name="status" class="input w-auto py-2 text-sm">
+      <option value="">همه وضعیت‌ها</option>
+      <option value="active" {% if status_filter == 'active' %}selected{% endif %}>فعال</option>
+      <option value="setup_pending" {% if status_filter == 'setup_pending' %}selected{% endif %}>در حال راه‌اندازی</option>
+      <option value="suspended" {% if status_filter == 'suspended' %}selected{% endif %}>معلق</option>
+      <option value="archived" {% if status_filter == 'archived' %}selected{% endif %}>بایگانی</option>
+    </select>
+    <button class="btn-outline py-2">فیلتر</button>
+  </form>
+  <p class="text-sm text-stone-500">{{ stores|length|fa_num }} فروشگاه</p>
+</div>
+
+<div class="card mt-4 overflow-x-auto">
+  <table class="w-full min-w-[720px]">
+    <thead class="bg-stone-50">
+      <tr>
+        <th class="table-th">فروشگاه</th>
+        <th class="table-th">نوع</th>
+        <th class="table-th">شهر</th>
+        <th class="table-th">وضعیت</th>
+        <th class="table-th">لندینگ</th>
+        <th class="table-th">تاریخ ثبت</th>
+        <th class="table-th"></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-stone-100">
+      {% for s in stores %}
+      <tr class="hover:bg-stone-50">
+        <td class="table-td">
+          <a href="{% url 'platform_store_detail' s.pk %}" class="font-bold text-stone-800 hover:text-coffee-800">
+            {{ s.name }}
+          </a>
+          <span class="block text-xs text-stone-400" dir="ltr">{{ s.slug }}</span>
+        </td>
+        <td class="table-td text-stone-500">{{ s.get_business_type_display }}</td>
+        <td class="table-td text-stone-500">{{ s.city|default:'—' }}</td>
+        <td class="table-td">
+          <span class="badge {% if s.status == 'active' %}bg-emerald-100 text-emerald-700{% elif s.status == 'suspended' %}bg-red-100 text-red-600{% elif s.status == 'setup_pending' %}bg-gold-300/40 text-gold-700{% else %}bg-stone-200 text-stone-600{% endif %}">
+            {{ s.get_status_display }}
+          </span>
+        </td>
+        <td class="table-td">
+          {% if s.is_featured %}<span class="badge bg-gold-300/40 text-gold-700">✓</span>{% else %}<span class="text-stone-300">—</span>{% endif %}
+          {# One-click showcase toggle; posts to the existing store_action. #}
+          <form method="post" action="{% url 'platform_store_action' s.pk %}" class="inline">{% csrf_token %}
+            <input type="hidden" name="action" value="{% if s.is_featured %}feature_off{% else %}feature_on{% endif %}">
+            <button type="submit" class="btn-ghost px-2 py-1 text-xs"
+                    title="{% if s.is_featured %}حذف از نمونه‌منوهای صفحه اصلی{% else %}نمایش در نمونه‌منوهای صفحه اصلی{% endif %}">
+              {% if s.is_featured %}حذف نمونه{% else %}نمونه{% endif %}
+            </button>
+          </form>
+        </td>
+        <td class="table-td text-stone-500">{{ s.created_at|jalali }}</td>
+        <td class="table-td text-left">
+          <a href="{% url 'platform_store_detail' s.pk %}" class="btn-ghost px-2 py-1 text-xs">جزئیات</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="px-4 py-10 text-center text-sm text-stone-400">فروشگاهی پیدا نشد.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

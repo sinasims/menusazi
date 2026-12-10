@@ -1,0 +1,87 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}کوپنها{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">کوپنها</h1>
+    <p class="mt-1 text-sm text-stone-500">کدهای تخفیف فروشگاه و سابقه مصرف آنها را مدیریت کنید.</p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a href="{% url 'coupon_usages' %}" class="btn-outline">سابقه مصرف ({{ uses_total|fa_num }})</a>
+    <a href="{% url 'coupon_create' %}" class="btn-primary">کوپن جدید</a>
+  </div>
+</div>
+
+<form method="get" class="mt-5 flex flex-wrap items-center gap-2">
+  <input type="search" name="q" value="{{ query }}" placeholder="جستجوی کد کوپن"
+         class="input w-full sm:w-64">
+  <button type="submit" class="btn-primary">جستجو</button>
+  <a href="{% url 'coupon_list' %}" class="btn-ghost">پاک کردن</a>
+</form>
+
+<div class="card mt-5 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-right text-sm">
+      <thead class="bg-stone-50 text-xs text-stone-500">
+        <tr>
+          <th class="table-th">کد</th>
+          <th class="table-th">تخفیف</th>
+          <th class="table-th">حداقل خرید</th>
+          <th class="table-th">دوره اعتبار</th>
+          <th class="table-th">مصرف</th>
+          <th class="table-th">وضعیت</th>
+          <th class="table-th"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+        {% for coupon in coupons %}
+        <tr class="hover:bg-stone-50">
+          <td class="table-td">
+            <p class="font-black text-coffee-900" dir="ltr">{{ coupon.code }}</p>
+            {% if coupon.product %}<p class="text-[11px] text-stone-400">{{ coupon.product.name }}</p>
+            {% elif coupon.category %}<p class="text-[11px] text-stone-400">{{ coupon.category.name }}</p>
+            {% else %}<p class="text-[11px] text-stone-400">همه محصولات</p>{% endif %}
+          </td>
+          <td class="table-td">
+            <span class="font-bold">{{ coupon.value|fa_int }}</span>
+            {% if coupon.kind == 'percent' %}<span class="text-xs">٪</span>
+            {% else %}<span class="text-xs text-stone-400">تومان</span>{% endif %}
+            {% if coupon.max_discount %}
+            <p class="text-[11px] text-stone-400">سقف: {{ coupon.max_discount|fa_int }}</p>
+            {% endif %}
+          </td>
+          <td class="table-td">{{ coupon.min_order|fa_int }}</td>
+          <td class="table-td text-[11px] text-stone-500">
+            {% if coupon.starts_at %}از {{ coupon.starts_at|jalali_time }}{% else %}بیآغاز{% endif %}
+            {% if coupon.ends_at %}<span class="block">تا {{ coupon.ends_at|jalali_time }}</span>{% endif %}
+          </td>
+          <td class="table-td text-xs">
+            {{ coupon.used_count|fa_num }}
+            {% if coupon.usage_limit %}<span class="text-stone-400">/ {{ coupon.usage_limit|fa_num }}</span>{% endif %}
+          </td>
+          <td class="table-td">
+            <form method="post" action="{% url 'coupon_toggle' coupon.pk %}">{% csrf_token %}
+              <button type="submit" class="badge {% if coupon.is_active %}bg-emerald-100 text-emerald-700{% else %}bg-stone-200 text-stone-500{% endif %}">
+                {% if coupon.is_active %}فعال{% else %}غیرفعال{% endif %}
+              </button>
+            </form>
+          </td>
+          <td class="table-td">
+            <a href="{% url 'coupon_edit' coupon.pk %}" class="btn-ghost px-2 py-1 text-xs">ویرایش</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="table-td py-12 text-center text-sm text-stone-400">
+            هنوز کوپنی نساختهاید؛ از دکمه «کوپن جدید» شروع کنید.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

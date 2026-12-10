@@ -1,0 +1,200 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+{% load static %}
+
+{% block title %}{% if product %}ویرایش محصول{% else %}محصول جدید{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl">
+  <a href="{% url 'product_list' %}" class="text-sm font-bold text-stone-500 hover:text-coffee-800">← بازگشت به محصولات</a>
+
+  <div class="card mt-4 p-6">
+    <h1 class="text-lg font-black text-coffee-950">
+      {% if product %}ویرایش «{{ product.name }}»{% else %}محصول جدید{% endif %}
+    </h1>
+
+    <form method="post" enctype="multipart/form-data" class="mt-5">{% csrf_token %}
+
+      <div class="mb-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-900">
+        <p class="font-black">📸 نکته مهم برای منوی جدید:</p>
+        <p>حتماً عکس محصول را <b>بدون پسزمینه</b> آپلود کنید (PNG یا WebP با قسمت شفاف). عکسهایی که پسزمینه سفید یا میز دارند در منوی تاریک و شیشهای، جذابیت خود را از دست میدهند.</p>
+        <p class="mt-1">در صورت تمایل میتوانید یک فایل <b>.glb</b> (تا 20MB) هم آپلود کنید تا مشتری محصول را سهبعدی بچرخاند.</p>
+      </div>
+
+      {% if form.non_field_errors %}
+      <div class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+        {{ form.non_field_errors.0 }}
+      </div>
+      {% endif %}
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label class="label" for="{{ form.name.id_for_label }}">نام محصول *</label>
+          {{ form.name }}
+          {% for e in form.name.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div>
+          <label class="label" for="{{ form.category.id_for_label }}">دسته‌بندی</label>
+          {{ form.category }}
+          {% for e in form.category.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div>
+          <label class="label" for="{{ form.sort.id_for_label }}">ترتیب نمایش</label>
+          {{ form.sort }}
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="label" for="{{ form.description.id_for_label }}">توضیحات</label>
+          {{ form.description }}
+        </div>
+
+        <div>
+          <label class="label" for="{{ form.price.id_for_label }}">قیمت (تومان) *</label>
+          {{ form.price }}
+          {% for e in form.price.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div>
+          <label class="label" for="{{ form.sale_price.id_for_label }}">قیمت تخفیف‌خورده</label>
+          {{ form.sale_price }}
+          <p class="mt-1 text-xs text-stone-400">خالی = بدون تخفیف</p>
+        </div>
+
+        <div>
+          <label class="label" for="{{ form.prep_time_minutes.id_for_label }}">زمان آماده‌سازی (دقیقه)</label>
+          {{ form.prep_time_minutes }}
+        </div>
+
+        <div>
+          <label class="label" for="{{ form.stock.id_for_label }}">موجودی</label>
+          {{ form.stock }}
+          <p class="mt-1 text-xs text-stone-400">خالی = نامحدود · صفر = ناموجود</p>
+        </div>
+
+        <div>
+          <label class="label" for="{{ form.tags.id_for_label }}">برچسب‌ها</label>
+          {{ form.tags }}
+        </div>
+
+        <div>
+          <label class="label" for="{{ form.allergens.id_for_label }}">آلرژن‌ها</label>
+          {{ form.allergens }}
+        </div>
+
+        <div>
+          <label class="label" for="{{ form.image.id_for_label }}">تصویر اصلی</label>
+          {{ form.image }}
+          {% if product and product.image %}
+          <img src="{{ product.image.url }}" class="mt-2 h-16 w-16 rounded-xl object-cover" alt="">
+          {% endif %}
+        </div>
+
+        <div>
+          <label class="label" for="{{ form.model_3d.id_for_label }}">مدل سهبعدی (GLB) — اختیاری</label>
+          {{ form.model_3d }}
+          {% for e in form.model_3d.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div>
+          <label class="label" for="{{ form.images.id_for_label }}">تصاویر اضافی</label>
+          {{ form.images }}
+        </div>
+      </div>
+
+      <!-- modifier groups -->
+      <div class="mt-6">
+        <p class="label">گروه‌های افزودنی (اختیاری)</p>
+        <div class="flex flex-wrap gap-2">
+          {% for group in form.modifier_groups.field.queryset %}
+          <label class="badge cursor-pointer border border-stone-200 bg-white px-3 py-1.5 text-stone-600 has-[:checked]:border-coffee-600 has-[:checked]:bg-coffee-50 has-[:checked]:text-coffee-800">
+            <input type="checkbox" name="modifier_groups" value="{{ group.pk }}"
+                   class="rounded accent-coffee-700"
+                   {% if group.pk in form.modifier_groups.value %}checked{% endif %}>
+            {{ group.name }}
+          </label>
+          {% empty %}
+          <p class="text-xs text-stone-400">هنوز گروه افزودنی نساخته‌اید — <a href="{% url 'modifier_list' %}" class="font-bold text-coffee-700 hover:underline">اینجا بسازید</a>.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- variants -->
+      <div class="mt-6 rounded-2xl border border-stone-200 p-4">
+        <p class="label mb-3">تنوع‌های محصول (حجم، نوع و…)</p>
+        {{ variant_formset.management_form }}
+        <div class="space-y-3">
+          {% for vform in variant_formset %}
+          <div class="grid grid-cols-[1fr_120px_auto_auto] items-end gap-2 rounded-xl bg-stone-50 p-3">
+            <div>
+              <label class="text-xs font-bold text-stone-500">نام</label>
+              {{ vform.name }}
+            </div>
+            <div>
+              <label class="text-xs font-bold text-stone-500">تغییر قیمت</label>
+              {{ vform.price_delta }}
+            </div>
+            <div class="text-center">
+              <label class="text-xs font-bold text-stone-500">فعال</label>
+              <div class="py-1.5">{{ vform.is_active }}</div>
+            </div>
+            <div class="w-32">
+              <label class="text-xs font-bold text-stone-500">ترتیب</label>
+              <div class="flex items-center gap-2">
+                {{ vform.sort }}
+                <button type="button" class="grid h-7 w-7 place-items-center rounded-lg border border-red-200 text-xs font-black text-red-600 hover:bg-red-50" data-row-delete title="حذف تنوع" aria-label="حذف تنوع">✕</button>
+                <div class="hidden">{{ vform.DELETE }}</div>
+                {{ vform.id }}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <button type="button" class="btn-ghost mt-3" data-formset-add data-formset-template="variant-row-template" data-formset-prefix="variants">+ تنوع جدید</button>
+        <template id="variant-row-template">
+          <div class="grid grid-cols-[1fr_120px_auto_auto] items-end gap-2 rounded-xl bg-stone-50 p-3">
+            <div>
+              <label class="text-xs font-bold text-stone-500">نام</label>
+              <input type="text" name="variants-__INDEX__-name" id="id_variants-__INDEX__-name" class="input" placeholder="مثلاً حجم بزرگ">
+            </div>
+            <div>
+              <label class="text-xs font-bold text-stone-500">تغییر قیمت</label>
+              <input type="number" name="variants-__INDEX__-price_delta" id="id_variants-__INDEX__-price_delta" class="input" placeholder="0" value="0">
+            </div>
+            <div class="text-center">
+              <label class="text-xs font-bold text-stone-500">فعال</label>
+              <div class="py-1.5"><input type="checkbox" name="variants-__INDEX__-is_active" id="id_variants-__INDEX__-is_active" class="rounded" checked></div>
+            </div>
+            <div class="w-32">
+              <label class="text-xs font-bold text-stone-500">ترتیب</label>
+              <div class="flex items-center gap-2">
+                <input type="number" name="variants-__INDEX__-sort" id="id_variants-__INDEX__-sort" class="input w-20" value="0">
+                <button type="button" class="grid h-7 w-7 place-items-center rounded-lg border border-red-200 text-xs font-black text-red-600 hover:bg-red-50" data-row-delete title="حذف تنوع" aria-label="حذف تنوع">✕</button>
+                <input type="checkbox" name="variants-__INDEX__-DELETE" id="id_variants-__INDEX__-DELETE" class="hidden">
+              </div>
+            </div>
+          </div>
+        </template>
+        <p class="mt-2 text-xs text-stone-400">ردیف‌های خالی نادیده گرفته می‌شوند.</p>
+        <p class="mt-1 text-xs text-stone-400">برای حذف یک ردیف، دکمهٔ ✕ آن را بزنید و سپس ذخیره کنید.</p>
+      </div>
+
+      <div class="mt-6 flex items-center gap-3">
+        <label class="flex items-center gap-2 text-sm font-bold text-stone-600">
+          {{ form.is_published }} منتشر شود (در منوی مشتری دیده شود)
+        </label>
+      </div>
+
+      <div class="mt-6 flex gap-2">
+        <button type="submit" class="btn-primary">ذخیره محصول</button>
+        <a href="{% url 'product_list' %}" class="btn-ghost">انصراف</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'src/formset-rows.js' %}"></script>
+{% endblock %}

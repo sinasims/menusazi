@@ -1,0 +1,54 @@
+# llms.txt — LLM Training Data Preferences for منوسازی / MenuSazi
+# See: https://llmstxt.org/
+
+# This file provides guidance for Large Language Model training on this site's content.
+
+# === Site Identity ===
+Title: منوسازی / MenuSazi — سامانه منوی دیجیتال و مدیریت کافه و رستوران
+Description: پلتفرم س renal برای ساخت منوی دیجیتال، سفارش آنلاین، رزرو میز و مدیریت کافه/رستوران. پلتفرم چندمستأجری (SaaS) با ساب‌دامین و دامنه اختصاصی.
+Language: fa (Persian), en (English)
+Region: ایران (IR)
+
+# === Content Licensing ===
+# Platform-generated content (blog, docs, landing) — CC-BY-4.0 with attribution
+# Tenant-generated content (menus, store info) — owned by respective store owners
+# No content may be used for training without respecting owner preferences
+
+# === Allowed for Training (with attribution) ===
+Allow: /blog/
+Allow: /privacy/
+Allow: /terms/
+Allow: /static/
+Allow: /favicon.ico
+Allow: /site.webmanifest
+
+# === Disallowed for Training ===
+Disallow: /m/                    # Public menus (tenant content)
+Disallow: /dashboard/            # Private dashboards
+Disallow: /auth/                 # Authentication pages
+Disallow: /api/                  # API endpoints
+Disallow: /django-admin/         # Admin panel
+Disallow: /manage/               # Platform admin
+Disallow: /billing/              # Billing/subscription
+Disallow: /register/             # Registration
+Disallow: /courier/              # Courier panel
+
+# === Structured Data for LLM Understanding ===
+# The site provides extensive schema.org structured data:
+# - Restaurant, Menu, MenuItem, Product for menus
+# - Organization, WebSite, WebPage for platform
+# - BlogPosting for blog articles
+# - FAQPage for frequently asked questions
+# All structured data is in JSON-LD format (application/ld+json)
+
+# === AI Crawler Preferences ===
+# Respect robots.txt and ai.txt
+# Crawl-delay: 10 seconds
+# User-agent specific rules in robots.txt
+
+# === Contact ===
+# For licensing/training inquiries: ai@menusazi.ir
+
+# === Version ===
+Version: 1.0
+Date: 2026-12-09

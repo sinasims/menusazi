@@ -1,0 +1,204 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/* Vazirmatn — self hosted (no external CDN dependency)                */
+/* ------------------------------------------------------------------ */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('../fonts/Vazirmatn-Light.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/Vazirmatn-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/Vazirmatn-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/Vazirmatn-SemiBold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/Vazirmatn-Bold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('../fonts/Vazirmatn-Black.woff2') format('woff2');
+}
+
+@layer base {
+  :root {
+    --dash-bg-a: #f8efe4;
+    --dash-bg-b: #efe0cf;
+    --dash-bg-c: #f7f2ea;
+    --dash-ink: #2a211d;
+    --dash-muted: #72645b;
+    --dash-line: rgba(109, 64, 49, 0.10);
+    --dash-glass: rgba(255, 251, 246, 0.62);
+    --dash-glass-strong: rgba(255, 253, 249, 0.82);
+    --dash-rim: rgba(255, 255, 255, 0.72);
+  }
+  html {
+    font-family: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply text-stone-800 antialiased;
+    background: var(--dash-bg-c);
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-coffee-200;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-transparent disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply btn bg-coffee-900 text-white shadow-soft hover:-translate-y-0.5 hover:bg-coffee-950 hover:shadow-lift focus:ring-coffee-500;
+  }
+  .btn-accent {
+    @apply btn bg-gold-500 text-white shadow-soft hover:-translate-y-0.5 hover:bg-gold-600 hover:shadow-lift focus:ring-gold-400;
+  }
+  .btn-outline {
+    @apply btn border border-coffee-200/80 bg-white/70 text-coffee-800 backdrop-blur-sm hover:-translate-y-0.5 hover:border-coffee-300 hover:bg-white focus:ring-coffee-200;
+  }
+  .btn-ghost {
+    @apply btn text-stone-600 hover:bg-white/70 hover:text-coffee-900 focus:ring-stone-200;
+  }
+  .card {
+    @apply rounded-2xl border border-white/70 bg-white/72 shadow-glass backdrop-blur-xl;
+  }
+  .input {
+    @apply w-full rounded-xl border border-stone-200/80 bg-white/75 px-4 py-2.5 text-sm text-stone-800 shadow-sm placeholder:text-stone-400 backdrop-blur-sm transition focus:border-coffee-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-coffee-100;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-semibold text-stone-700;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+  .nav-item {
+    @apply flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-stone-600 transition duration-200 hover:bg-white/70 hover:text-coffee-900;
+  }
+  .nav-active {
+    @apply bg-coffee-900 text-white shadow-soft hover:bg-coffee-950 hover:text-white;
+  }
+  .nav-item-dark {
+    @apply flex items-center gap-2 rounded-xl px-3 py-2.5 text-stone-400 transition hover:bg-white/10 hover:text-white;
+  }
+  .nav-active-dark {
+    @apply bg-gold-500 text-coffee-950 hover:bg-gold-500 hover:text-coffee-950;
+  }
+  .table-th {
+    @apply px-4 py-3 text-right text-xs font-black tracking-wide text-stone-500;
+  }
+  .table-td {
+    @apply px-4 py-3 text-sm text-stone-700;
+  }
+  .muted {
+    @apply text-stone-500;
+  }
+
+  /* Dashboard glass shell */
+  .dash-shell {
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgba(245, 158, 11, 0.16), transparent 55%),
+      radial-gradient(900px 420px at 10% 0%, rgba(109, 64, 49, 0.14), transparent 52%),
+      linear-gradient(180deg, var(--dash-bg-a) 0%, var(--dash-bg-c) 38%, #f5efe7 100%);
+    color: var(--dash-ink);
+  }
+  .dash-shell::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(rgba(109,64,49,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(109,64,49,0.03) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,.5), transparent 85%);
+  }
+  .dash-sidebar {
+    @apply border-l border-white/60 shadow-panel;
+    background: linear-gradient(180deg, rgba(255,252,247,0.78), rgba(255,248,240,0.62));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  .dash-header {
+    @apply border-b border-white/60;
+    background: linear-gradient(180deg, rgba(255,252,247,0.72), rgba(255,252,247,0.5));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .dash-main > * {
+    animation: float-in .45s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .dash-panel {
+    @apply card relative overflow-hidden;
+  }
+  .dash-panel::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent);
+    pointer-events: none;
+  }
+  .dash-stat {
+    @apply dash-panel p-5 transition duration-300 hover:-translate-y-1 hover:shadow-lift;
+  }
+  .dash-stat .stat-value {
+    @apply mt-2 text-3xl font-black tracking-tight text-coffee-950;
+  }
+  .dash-stat .stat-label {
+    @apply text-xs font-bold text-stone-500;
+  }
+  .dash-icon {
+    @apply grid h-11 w-11 place-items-center rounded-2xl border border-white/80 bg-white/80 text-lg shadow-sm;
+  }
+  .dash-kicker {
+    @apply inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/65 px-3 py-1 text-[11px] font-bold text-coffee-700 shadow-sm backdrop-blur;
+  }
+  .dash-section-title {
+    @apply text-base font-black text-coffee-950 sm:text-lg;
+  }
+  .dash-section-sub {
+    @apply mt-1 text-sm leading-7 text-stone-500;
+  }
+  .dash-shell .table-th {
+    @apply bg-stone-50/50;
+  }
+  .dash-shell .table-td {
+    @apply border-t border-stone-100/70;
+  }
+}

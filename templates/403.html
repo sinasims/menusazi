@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}دسترسی غیرمجاز — {{ BRAND_NAME }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-md px-4 py-24 text-center">
+  <p class="text-6xl font-black text-coffee-200">403</p>
+  <h1 class="mt-4 text-2xl font-black text-coffee-950">دسترسی غیرمجاز</h1>
+  <p class="mt-3 text-sm leading-7 text-stone-500">
+    {{ exception|default:'شما مجوز دیدن این بخش را ندارید.' }}
+    اگر فکر میکنید این اشتباه است، با مالک فروشگاه یا پشتیبانی {{ BRAND_NAME }} تماس بگیرید.
+  </p>
+  <div class="mt-8 flex justify-center gap-3">
+    <a href="{% url 'core:home' %}" class="btn-primary">بازگشت به صفحه اصلی</a>
+    <a href="#" data-back class="btn-outline">بازگشت</a>
+  </div>
+</div>
+{% endblock %}

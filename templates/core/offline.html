@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}آفلاین — {{ BRAND_NAME }}{% endblock %}
+
+{% block meta_description %}شما آفلاین هستید. لطفاً اتصال اینترنت خود را بررسی کنید.{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-stone-50 px-4">
+  <div class="text-center max-w-md mx-auto">
+    <svg class="mx-auto h-20 w-20 text-coffee-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M1 1l22 22M23 1l-22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a16 16 0 0 1 15.28 4.5" />
+    </svg>
+    <h1 class="mt-6 text-2xl font-black text-coffee-900">شما آفلاین هستید</h1>
+    <p class="mt-3 text-stone-600">این صفحه بدون اتصال به اینترنت در دسترس نیست.</p>
+
+    <div class="mt-8 space-y-3">
+      <button
+        type="button"
+        data-reload
+        class="btn-primary w-full"
+      >
+        تلاش مجدد
+      </button>
+      <a href="/" class="btn-outline w-full block text-center">
+        بازگشت به صفحه اصلی
+      </a>
+    </div>
+
+    <p class="mt-6 text-xs text-stone-400">
+      اگر اینترنت شما وصل است، لطفاً چند لحظه صبر کنید و دوباره تلاش کنید.
+    </p>
+  </div>
+</div>
+{% endblock %}

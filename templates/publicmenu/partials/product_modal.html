@@ -1,0 +1,32 @@
+<!-- Product detail dialog — filled and animated by static/src/menu-experience.js -->
+<div id="product-modal" class="mlx-modal" role="dialog" aria-modal="true" aria-labelledby="pm-title" hidden>
+  <div class="mlx-modal-backdrop" data-modal-close aria-hidden="true"></div>
+  <div class="mlx-modal-panel" role="document">
+    <button type="button" class="mlx-iconbtn mlx-modal-close" data-modal-close aria-label="بستن جزئیات محصول">
+      <svg class="mlx-icon"><use href="#i-close"></use></svg>
+    </button>
+    <div class="mlx-modal-grid">
+      <div id="pm-media" class="mlx-modal-media" aria-hidden="true"></div>
+      <div class="mlx-modal-info">
+        <div id="pm-tags" class="mlx-tags"></div>
+        <h2 id="pm-title"></h2>
+        <div id="pm-rating" class="pm-rating" role="group" aria-label="امتیاز و نظرات این محصول" hidden></div>
+        <div id="pm-desc"></div>
+        <div id="pm-meta"></div>
+        <div id="pm-options"></div>
+        <div class="mlx-modal-foot">
+          <div id="pm-price" class="mlx-price"></div>
+          <button type="button" id="pm-add" class="mlx-add">
+            <svg class="mlx-icon mlx-icon--sm"><use href="#i-plus"></use></svg>
+            اضافه به سبد
+          </button>
+          <div id="pm-stepper" class="mlx-stepper hidden" data-qty-stepper="">
+            <button type="button" class="mlx-step-btn" data-step="-1" aria-label="کاهش تعداد">−</button>
+            <span class="mlx-step-count" data-step-count>۱</span>
+            <button type="button" class="mlx-step-btn" data-step="1" aria-label="افزایش تعداد">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

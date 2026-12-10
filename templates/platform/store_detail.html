@@ -1,0 +1,163 @@
+{% extends 'platform/base.html' %}
+{% load fa_extras %}
+
+{% block title %}{{ store.name }}{% endblock %}
+{% block header %}جزئیات فروشگاه{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <a href="{% url 'platform_stores' %}" class="text-sm font-bold text-stone-500 hover:text-coffee-800">← فروشگاه‌ها</a>
+    <h2 class="mt-2 text-2xl font-black text-coffee-950">{{ store.name }}</h2>
+    <p class="mt-1 text-sm text-stone-500">
+      <span dir="ltr">{{ store.slug }}</span> · {{ store.get_business_type_display }} ·
+      {{ store.city|default:'بدون شهر' }} ·
+      <span class="badge {% if store.status == 'active' %}bg-emerald-100 text-emerald-700{% elif store.status == 'suspended' %}bg-red-100 text-red-600{% else %}bg-stone-200 text-stone-600{% endif %}">
+        {{ store.get_status_display }}
+      </span>
+    </p>
+  </div>
+
+  <div class="flex flex-wrap gap-2">
+    <form method="post" action="{% url 'platform_store_action' store.pk %}">{% csrf_token %}
+      <input type="hidden" name="action" value="{% if store.status == 'suspended' %}activate{% else %}suspend{% endif %}">
+      <button class="{% if store.status == 'suspended' %}btn-primary{% else %}btn-outline{% endif %}">
+        {% if store.status == 'suspended' %}فعال‌سازی{% else %}معلق‌کردن{% endif %}
+      </button>
+    </form>
+    <form method="post" action="{% url 'platform_store_action' store.pk %}">{% csrf_token %}
+      <input type="hidden" name="action" value="{% if store.is_featured %}feature_off{% else %}feature_on{% endif %}">
+      <button class="btn-outline">{% if store.is_featured %}حذف از لندینگ{% else %}نمایش در لندینگ{% endif %}</button>
+    </form>
+  </div>
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <div class="lg:col-span-2 space-y-6">
+    <div class="card overflow-hidden">
+      <div class="border-b border-stone-100 px-6 py-4">
+        <h3 class="font-black text-coffee-900">اشتراک‌ها</h3>
+      </div>
+      <table class="w-full">
+        <thead class="bg-stone-50">
+          <tr>
+            <th class="table-th">پلن</th>
+            <th class="table-th">وضعیت</th>
+            <th class="table-th">شروع</th>
+            <th class="table-th">پایان</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-100">
+          {% for sub in subscriptions %}
+          <tr>
+            <td class="table-td font-bold">{{ sub.plan.name }}</td>
+            <td class="table-td">
+              <span class="badge {% if sub.is_current %}bg-emerald-100 text-emerald-700{% else %}bg-stone-200 text-stone-600{% endif %}">
+                {{ sub.get_status_display }}
+              </span>
+            </td>
+            <td class="table-td text-stone-500">{{ sub.started_at|jalali }}</td>
+            <td class="table-td text-stone-500">{{ sub.expires_at|jalali }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="px-6 py-6 text-center text-sm text-stone-400">اشتراکی ثبت نشده است.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card overflow-hidden">
+      <div class="border-b border-stone-100 px-6 py-4">
+        <h3 class="font-black text-coffee-900">صورتحساب‌ها</h3>
+      </div>
+      <table class="w-full">
+        <thead class="bg-stone-50">
+          <tr>
+            <th class="table-th">شماره</th>
+            <th class="table-th">مبلغ</th>
+            <th class="table-th">وضعیت</th>
+            <th class="table-th">پیگیری</th>
+            <th class="table-th">تاریخ</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-100">
+          {% for inv in invoices %}
+          <tr>
+            <td class="table-td" dir="ltr">{{ inv.number }}</td>
+            <td class="table-td font-black text-coffee-800">{{ inv.amount|fa_int }}</td>
+            <td class="table-td">
+              <span class="badge {% if inv.status == 'paid' %}bg-emerald-100 text-emerald-700{% elif inv.status == 'pending' %}bg-gold-300/40 text-gold-700{% else %}bg-red-100 text-red-600{% endif %}">
+                {{ inv.get_status_display }}
+              </span>
+            </td>
+            <td class="table-td text-xs" dir="ltr">{{ inv.ref_id|default:'—' }}</td>
+            <td class="table-td text-stone-500">{{ inv.created_at|jalali }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="px-6 py-6 text-center text-sm text-stone-400">صورتحسابی نیست.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card overflow-hidden">
+      <div class="border-b border-stone-100 px-6 py-4">
+        <h3 class="font-black text-coffee-900">رویدادهای اخیر</h3>
+      </div>
+      <ul class="divide-y divide-stone-100">
+        {% for log in audit %}
+        <li class="flex justify-between px-6 py-2.5 text-xs">
+          <span class="font-bold text-stone-700">{{ log.action }}</span>
+          <span class="text-stone-400">{{ log.created_at|jalali_time }}</span>
+        </li>
+        {% empty %}
+        <li class="px-6 py-6 text-center text-sm text-stone-400">رویدادی ثبت نشده است.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="space-y-6">
+    <div class="card p-6">
+      <h3 class="font-black text-coffee-900">اعضای تیم</h3>
+      <ul class="mt-3 space-y-2.5">
+        {% for m in memberships %}
+        <li class="flex items-center justify-between text-sm">
+          <span dir="ltr" class="font-bold text-stone-700">{{ m.user.phone|fa_num }}</span>
+          <span class="badge {% if m.role == 'owner' %}bg-gold-300/40 text-gold-700{% else %}bg-stone-200 text-stone-600{% endif %}">
+            {{ m.get_role_display }}
+          </span>
+        </li>
+        {% empty %}
+        <li class="text-sm text-stone-400">عضوی نیست.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card p-6">
+      <h3 class="font-black text-coffee-900">دامنه‌ها</h3>
+      <ul class="mt-3 space-y-2.5 text-sm">
+        {% for d in domains %}
+        <li class="flex items-center justify-between gap-2">
+          <span dir="ltr" class="truncate font-bold text-stone-700">{{ d.domain }}</span>
+          {% if d.verified_at %}
+          <span class="badge bg-emerald-100 text-emerald-700">✓</span>
+          {% else %}
+          <span class="badge bg-gold-300/40 text-gold-700">در انتظار</span>
+          {% endif %}
+        </li>
+        {% empty %}
+        <li class="text-sm text-stone-400">دامنه‌ای متصل نیست.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card p-6 text-sm leading-7 text-stone-500">
+      <p><b class="text-stone-700">ایمیل:</b> {{ store.email|default:'—' }}</p>
+      <p><b class="text-stone-700">تلفن:</b> <span dir="ltr">{{ store.phone|fa_num }}</span></p>
+      <p><b class="text-stone-700">ثبت:</b> {{ store.created_at|jalali_time }}</p>
+      <p><b class="text-stone-700">UUID:</b> <span dir="ltr" class="text-xs">{{ store.uuid }}</span></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

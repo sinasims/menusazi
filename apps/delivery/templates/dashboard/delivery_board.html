@@ -1,0 +1,100 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}تخته ارسال{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">تخته ارسال</h1>
+    <p class="mt-1 text-sm text-stone-500">سفارشهای تحویل به آدرس — تعیین دستی پیک و پیگیری وضعیت ارسال.</p>
+  </div>
+  <div class="flex flex-wrap gap-2 text-xs font-bold">
+    <a href="{% url 'courier_list' %}" class="btn-outline">پیکها</a>
+    <a href="{% url 'delivery_zone_list' %}" class="btn-outline">مناطق ارسال</a>
+  </div>
+</div>
+
+<form method="get" class="mt-5 flex flex-wrap items-center gap-2">
+  <select name="status" class="input w-auto">
+    <option value="">همه وضعیتهای ارسال</option>
+    {% for value, label in status_choices %}
+    <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn-primary">فیلتر</button>
+  <a href="{% url 'delivery_board' %}" class="btn-ghost">پاک کردن</a>
+</form>
+{% include 'dashboard/partials/pagination.html' with nav_id='pager-top' %}
+
+<div class="mt-5 grid gap-4 lg:grid-cols-2">
+  {% for entry in entries %}
+  <article data-order-id="{{ entry.order.pk }}" class="card p-4">
+    <header class="flex items-start justify-between gap-2 border-b border-stone-100 pb-3">
+      <div>
+        <p class="text-lg font-black" dir="ltr">{{ entry.order.display_number }}</p>
+        <p class="text-[11px] muted text-stone-400">{{ entry.order.created_at|jalali }} · {{ entry.order.created_at|jalali_time }}</p>
+      </div>
+      <div class="text-left">
+        {% if entry.delivery %}
+        <span data-order-delivery-view class="badge bg-coffee-100 text-coffee-800">{{ entry.delivery.get_status_display }}</span>
+        {% else %}
+        <span data-order-delivery-view class="badge bg-amber-100 text-amber-700">در انتظار تعیین پیک</span>
+        {% endif %}
+        <p data-order-status class="mt-1 text-[11px] muted text-stone-400">{{ entry.order.get_status_display }}</p>
+      </div>
+    </header>
+
+    <div class="mt-3 space-y-1 text-sm">
+      <p><b class="font-black">{{ entry.order.customer_name }}</b> · <span dir="ltr">{{ entry.order.phone }}</span></p>
+      {% if entry.order.address %}<p class="text-xs text-stone-500">📍 {{ entry.order.address }}</p>{% endif %}
+      {% if entry.order.note %}<p class="rounded-xl bg-amber-50 p-2 text-xs text-amber-800">📝 {{ entry.order.note }}</p>{% endif %}
+      {% if entry.delivery.note %}<p class="text-xs text-stone-500">یادداشت ارسال: {{ entry.delivery.note }}</p>{% endif %}
+      <p class="text-xs font-bold">{{ entry.order.total_amount|fa_int }} تومان</p>
+      <p class="text-[11px] muted text-stone-400">
+        <span data-order-courier-view>{% if entry.delivery.courier %}پیک: {{ entry.delivery.courier.name }}{% else %}پیکی تعیین نشده است{% endif %}</span>
+      </p>
+    </div>
+
+    {% if entry.can_assign or entry.status_form %}
+    <div class="mt-4 grid gap-3 border-t border-stone-100 pt-3 sm:grid-cols-2">
+      {% if entry.can_assign %}
+      <form data-live-form="assign" method="post" class="space-y-2">{% csrf_token %}
+        <input type="hidden" name="form" value="assign">
+        <input type="hidden" name="order_id" value="{{ entry.order.pk }}">
+        <label class="label" for="{{ entry.assign_form.courier.id_for_label }}">{% if entry.delivery.courier %}تغییر پیک{% else %}تعیین پیک{% endif %}</label>
+        {{ entry.assign_form.courier }}
+        {% for error in entry.assign_form.courier.errors %}<p class="text-xs font-semibold text-red-600">{{ error }}</p>{% endfor %}
+        <label class="label" for="{{ entry.assign_form.note.id_for_label }}">توضیحات (اختیاری)</label>
+        {{ entry.assign_form.note }}
+        <button type="submit" class="btn-primary w-full text-xs">ثبت پیک</button>
+      </form>
+      {% endif %}
+
+      {% if entry.status_form %}
+      <form data-live-form="delivery-status" method="post" class="space-y-2">{% csrf_token %}
+        <input type="hidden" name="form" value="status">
+        <input type="hidden" name="order_id" value="{{ entry.order.pk }}">
+        <label class="label" for="{{ entry.status_form.status.id_for_label }}">وضعیت بعدی</label>
+        {{ entry.status_form.status }}
+        {% for error in entry.status_form.status.errors %}<p class="text-xs font-semibold text-red-600">{{ error }}</p>{% endfor %}
+        <label class="label" for="{{ entry.status_form.note.id_for_label }}">توضیحات (اختیاری)</label>
+        {{ entry.status_form.note }}
+        <button type="submit" class="btn-outline w-full text-xs">بهروزرسانی وضعیت</button>
+      </form>
+      {% endif %}
+    </div>
+    {% else %}
+    <p data-order-dispatch-hint class="mt-4 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
+      سفارش هنوز تایید نشده است؛ تعیین پیک و پیگیری ارسال پس از پذیرش سفارش ممکن است.
+    </p>
+    {% endif %}
+  </article>
+  {% empty %}
+  <div class="card col-span-full p-10 text-center text-sm muted text-stone-400">
+    سفارش تحویل به آدرسی برای نمایش وجود ندارد.
+  </div>
+  {% endfor %}
+</div>
+{% include 'dashboard/partials/pagination.html' with nav_id='pager-bottom' %}
+{% endblock %}

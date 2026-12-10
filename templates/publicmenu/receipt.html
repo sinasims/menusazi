@@ -1,0 +1,140 @@
+{% load static fa_extras %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>فیش سفارش {{ order.display_number }} — {{ store.name }}</title>
+  <meta name="description" content="فیش سفارش {{ order.display_number }} — {{ store.name }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+  <style>
+    :root { --brand: #874e37; --accent: #f59e0b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: #1c1815; font-family: 'Vazirmatn', 'Tahoma', sans-serif; font-size: 12px; line-height: 1.8; }
+    .r-head { text-align: center; padding-bottom: 8px; border-bottom: 2px dashed #1c1815; }
+    .r-head h1 { margin: 0; font-size: 15px; }
+    .r-head p { margin: 2px 0; font-size: 11px; color: #5b534a; }
+    .r-meta { padding: 6px 0; font-size: 11px; }
+    .r-row { display: flex; justify-content: space-between; gap: 8px; }
+    .r-title { font-weight: 900; margin: 8px 0 4px; font-size: 12px; }
+    table.r-items { width: 100%; border-collapse: collapse; font-size: 11px; }
+    table.r-items th, table.r-items td { padding: 4px 2px; text-align: right; border-bottom: 1px dotted #d6ccc0; }
+    table.r-items th { font-size: 10px; color: #5b534a; }
+    .r-totals { margin-top: 6px; font-size: 11px; }
+    .r-totals .r-row { margin: 2px 0; }
+    .r-totals .grand { font-weight: 900; font-size: 13px; border-top: 2px dashed #1c1815; padding-top: 4px; }
+    .r-foot { text-align: center; margin-top: 10px; font-size: 11px; color: #5b534a; }
+    @page { size: {{ paper }}mm auto; margin: 0; }
+    @media print {
+      @page { size: {{ paper }}mm auto; margin: 0; }
+      body { background: #fff; }
+      .no-print { display: none !important; }
+      #receipt { width: {{ paper }}mm; margin: 0 auto; padding: 4mm; }
+      .r-head { border-bottom-color: #1c1815; }
+    }
+    .rv-share-btn { display: inline-block; margin: 6px 6px 0 0; padding: 10px 18px; border-radius: 12px; border: 1px solid #d6ccc0; background: #fff; color: #1c1815; font-weight: 900; font-size: 12px; cursor: pointer; }
+    .rv-share-btn:hover { background: #f8f3ea; }
+  </style>
+</head>
+<body>
+  <article id="receipt">
+    <header class="r-head">
+      <h1>{{ store.name }}</h1>
+      {% if store.address %}<p>{{ store.address }}</p>{% endif %}
+      {% if store.phone %}<p dir="ltr">{{ store.phone }}</p>{% endif %}
+      <h1 style="font-size:13px; margin-top:6px;">فیش سفارش {{ order.display_number }}</h1>
+      <p>{{ order.created_at|jalali }} {{ order.created_at|jalali_time }}</p>
+    </header>
+
+    <section class="r-meta">
+      <div class="r-row"><span>وضعیت سفارش</span><b>{{ order.get_status_display }}</b></div>
+      <div class="r-row"><span>وضعیت پرداخت</span><b>{{ order.get_payment_status_display }}</b></div>
+      <div class="r-row"><span>روش پرداخت</span><b>{{ order.get_payment_method_display }}</b></div>
+      <div class="r-row"><span>نوع سفارش</span><b>{{ order.get_order_type_display }}</b></div>
+      {% if order.table %}<div class="r-row"><span>میز</span><b>{{ order.table.name }}</b></div>{% endif %}
+      {% if order.customer_name %}<div class="r-row"><span>مشتری</span><b>{{ order.customer_name }}</b></div>{% endif %}
+      {% if order.address %}<div class="r-row"><span>آدرس تحویل</span><b>{{ order.address }}</b></div>{% endif %}
+    </section>
+
+    <div class="r-title">اقلام سفارش</div>
+    <table class="r-items">
+      <thead>
+        <tr><th>محصول</th><th>تعداد</th><th>مبلغ</th></tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>{{ item.product_name }}{% if item.options %} ({% for o in item.options %}{{ o.name }}{% if not forloop.last %}، {% endif %}{% endfor %}){% endif %}</td>
+          <td>{{ item.quantity|fa_num }}</td>
+          <td>{{ item.line_total|fa_int }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <section class="r-totals">
+      <div class="r-row"><span>مبلغ اقلام</span><b>{{ order.items_amount|fa_int }}</b></div>
+      {% if order.discount_amount %}<div class="r-row"><span>تخفیف</span><b>- {{ order.discount_amount|fa_int }}</b></div>{% endif %}
+      {% if order.delivery_fee %}<div class="r-row"><span>هزینه ارسال</span><b>{{ order.delivery_fee|fa_int }}</b></div>{% endif %}
+      <div class="r-row grand"><span>جمع کل</span><b>{{ order.total_amount|fa_int }}</b></div>
+    </section>
+
+    <footer class="r-foot">
+      <p>ساخته‌شده با {{ BRAND_NAME }}</p>
+      <p>لطفاً ظرف و قهوه را حفظ کنید؛ موعد تحویل: {{ order.get_status_display }}</p>
+    </footer>
+  </article>
+
+  <div class="no-print" style="text-align:center; padding:20px; background:#12100f; color:#f8f3ea;">
+    <button type="button" data-print style="display:inline-block; padding:12px 26px; border-radius:14px; border:0; background:linear-gradient(135deg,#f59e0b,#874e37); color:#fff; font-weight:900; font-size:14px; cursor:pointer;">
+      🖨 چاپ / ذخیره PDF
+    </button>
+    <div style="margin-top:14px;">
+      <a href="{{ status_url }}" style="color:#f59e0b; font-weight:900;">← بازگشت به وضعیت سفارش</a>
+    </div>
+    <div style="margin-top:14px;">
+      <button type="button" id="share-native" class="rv-share-btn">🔗 ثبت در برنامه‌های پیامرسان</button>
+      <a id="share-wa" class="rv-share-btn" href="" target="_blank" rel="noopener">💬 واتس‌اپ</a>
+      <button type="button" id="share-copy" class="rv-share-btn">📋 کپی لینک پیگیری</button>
+    </div>
+  </div>
+
+  <script>
+    /* ---------- share the order tracking link ---------- */
+    (function () {
+      var waBtn = document.getElementById('share-wa');
+      var nativeBtn = document.getElementById('share-native');
+      var copyBtn = document.getElementById('share-copy');
+      var shareUrl = window.location.origin + '{% url 'orders_public_status' slug=store.slug token=order.token %}';
+      var shareText = '{{ BRAND_NAME|escapejs }} — سفارش ' + '{{ order.display_number }}' + ' — ' + shareUrl;
+      if (waBtn) { waBtn.href = 'https://wa.me/?text=' + encodeURIComponent(shareText); }
+      if (nativeBtn) {
+        nativeBtn.addEventListener('click', function () {
+          var data = { title: '{{ BRAND_NAME|escapejs }} — سفارش {{ order.display_number }}', text: 'سفارش من در {{ BRAND_NAME|escapejs }}', url: shareUrl };
+          if (navigator.share) { navigator.share(data).catch(function () {}); }
+          else { var a = document.getElementById('share-wa'); if (a) { a.click(); } }
+        });
+      }
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var done = false;
+          function ok() { if (done) { return; } done = true; }
+          function fail() {}
+          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(shareUrl).then(ok, fail); return; }
+          var ta = document.createElement('textarea');
+          ta.value = shareUrl;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); ok(); } catch (e) {}
+          ta.remove();
+        });
+      }
+    })();
+
+    if (new URLSearchParams(window.location.search).get('autoprint') === '1') {
+      window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 600); });
+    }
+  </script>
+  {# Delegated handlers for the data-* actions; CSP blocks inline onclick. #}
+  <script src="{% static 'src/csp-actions.js' %}?v=20261209a" defer></script>
+</body>
+</html>

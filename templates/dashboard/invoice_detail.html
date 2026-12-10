@@ -1,0 +1,88 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}صورتحساب {{ invoice.number }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+  <a href="{% url 'billing_overview' %}" class="text-sm font-bold text-stone-500 hover:text-coffee-800">← بازگشت به اشتراک</a>
+
+  <div class="card mt-4 p-6">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <p class="text-sm text-stone-500">صورتحساب</p>
+        <p class="text-xl font-black text-coffee-950" dir="ltr">{{ invoice.number }}</p>
+      </div>
+      <span class="badge
+        {% if invoice.status == 'paid' %}bg-emerald-100 text-emerald-700
+        {% elif invoice.status == 'pending' %}bg-gold-300/40 text-gold-700
+        {% else %}bg-red-100 text-red-600{% endif %}">
+        {{ invoice.get_status_display }}
+      </span>
+    </div>
+
+    <dl class="mt-6 space-y-3 text-sm">
+      <div class="flex justify-between border-b border-stone-100 pb-3">
+        <dt class="text-stone-500">فروشگاه</dt>
+        <dd class="font-bold text-stone-800">{{ invoice.store.name }}</dd>
+      </div>
+      <div class="flex justify-between border-b border-stone-100 pb-3">
+        <dt class="text-stone-500">پلن</dt>
+        <dd class="font-bold text-stone-800">{{ invoice.plan.name }}</dd>
+      </div>
+      <div class="flex justify-between border-b border-stone-100 pb-3">
+        <dt class="text-stone-500">مبلغ</dt>
+        <dd class="text-lg font-black text-coffee-900">{{ invoice.amount|fa_int }} تومان</dd>
+      </div>
+      <div class="flex justify-between border-b border-stone-100 pb-3">
+        <dt class="text-stone-500">تاریخ صدور</dt>
+        <dd class="font-bold text-stone-800">{{ invoice.created_at|jalali_time }}</dd>
+      </div>
+      {% if invoice.paid_at %}
+      <div class="flex justify-between border-b border-stone-100 pb-3">
+        <dt class="text-stone-500">تاریخ پرداخت</dt>
+        <dd class="font-bold text-stone-800">{{ invoice.paid_at|jalali_time }}</dd>
+      </div>
+      {% endif %}
+      {% if invoice.ref_id %}
+      <div class="flex justify-between">
+        <dt class="text-stone-500">شماره پیگیری</dt>
+        <dd class="font-bold text-stone-800" dir="ltr">{{ invoice.ref_id }}</dd>
+      </div>
+      {% endif %}
+    </dl>
+  </div>
+
+  <div class="card mt-4 overflow-hidden">
+    <div class="border-b border-stone-100 px-6 py-4">
+      <h2 class="font-black text-coffee-900">تلاش‌های پرداخت این صورتحساب</h2>
+    </div>
+    <table class="w-full">
+      <thead class="bg-stone-50">
+        <tr>
+          <th class="table-th">تاریخ</th>
+          <th class="table-th">وضعیت</th>
+          <th class="table-th">Authority</th>
+          <th class="table-th">شماره تراکنش</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+        {% for a in attempts %}
+        <tr>
+          <td class="table-td text-stone-500">{{ a.created_at|jalali_time }}</td>
+          <td class="table-td">
+            <span class="badge {% if a.status == 'success' %}bg-emerald-100 text-emerald-700{% elif a.status == 'unknown' %}bg-gold-300/40 text-gold-700{% elif a.status == 'failed' %}bg-red-100 text-red-600{% else %}bg-stone-200 text-stone-600{% endif %}">
+              {{ a.get_status_display }}
+            </span>
+          </td>
+          <td class="table-td text-xs" dir="ltr">{{ a.authority|default:'—' }}</td>
+          <td class="table-td text-xs" dir="ltr">{{ a.ref_id|default:'—' }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="px-6 py-6 text-center text-sm text-stone-400">تلاشی ثبت نشده است.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

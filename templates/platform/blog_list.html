@@ -1,0 +1,47 @@
+{% extends 'platform/base.html' %}
+{% load fa_extras %}
+
+{% block title %}مدیریت وبلاگ{% endblock %}
+{% block header %}پست‌های وبلاگ{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between">
+  <p class="text-sm text-stone-500">پست‌های منتشرشده در صفحهٔ اصلی سایت و آدرس /blog/ نمایش داده می‌شوند.</p>
+  <a href="{% url 'platform_blog_new' %}" class="btn-primary">+ پست جدید</a>
+</div>
+
+<div class="card mt-4 overflow-x-auto">
+  <table class="w-full min-w-[720px]">
+    <thead class="bg-stone-50">
+      <tr>
+        <th class="table-th">عنوان</th>
+        <th class="table-th">تاریخ انتشار</th>
+        <th class="table-th">وضعیت</th>
+        <th class="table-th">ویرایش‌شده</th>
+        <th class="table-th"></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-stone-100">
+      {% for p in posts %}
+      <tr class="hover:bg-stone-50">
+        <td class="table-td">
+          <p class="font-bold text-stone-800">{{ p.title }}</p>
+          <p class="text-xs text-stone-400" dir="ltr">/blog/{{ p.slug }}/</p>
+        </td>
+        <td class="table-td text-stone-500">{{ p.published_at|jalali }}</td>
+        <td class="table-td">
+          {% if p.is_published %}<span class="badge bg-emerald-100 text-emerald-700">منتشر</span>
+          {% else %}<span class="badge bg-stone-200 text-stone-600">پیش‌نویس</span>{% endif %}
+        </td>
+        <td class="table-td text-stone-500">{{ p.updated_at|jalali }}</td>
+        <td class="table-td text-left">
+          <a href="{% url 'platform_blog_edit' p.pk %}" class="btn-ghost px-2 py-1 text-xs">ویرایش</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="px-4 py-10 text-center text-sm text-stone-400">هنوز پستی ساخته نشده است.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}میزها و QR{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">میزها و کد QR</h1>
+    <p class="mt-1 text-sm text-stone-500">
+      برای هر میز یک کد QR اختصاصی ساخته می‌شود؛ اسکن آن فقط منوی همان میز را باز می‌کند و هرگز وضعیت میز را تغییر نمی‌دهد.
+    </p>
+  </div>
+  <div class="flex gap-2">
+    <a href="{% url 'qr_print' %}" target="_blank" class="btn-outline">🖨 چاپ همه QR‌ها</a>
+  </div>
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <div class="lg:col-span-2 space-y-4">
+    {% for entry in tables %}
+    {% with t=entry.obj %}
+    <div class="card flex flex-wrap items-center justify-between gap-4 p-5">
+      <div class="flex items-center gap-4">
+        <a href="{{ entry.qr_url }}" target="_blank" rel="noopener noreferrer"
+           class="shrink-0 rounded-xl" title="باز کردن منوی میز {{ t.name }}">
+          <img src="{{ entry.qr_data_uri }}" alt="QR میز {{ t.name }}"
+               class="h-20 w-20 rounded-xl border border-stone-200 bg-white p-1"
+               width="80" height="80">
+        </a>
+        <div>
+          <p class="font-black text-stone-800">
+            <a href="{{ entry.qr_url }}" target="_blank" rel="noopener noreferrer"
+               class="text-coffee-800 hover:underline"
+               title="باز کردن منوی میز {{ t.name }}">میز {{ t.name }}</a>
+            <span class="badge
+              {% if t.status == 'available' %}bg-emerald-100 text-emerald-700
+              {% elif t.status == 'occupied' %}bg-red-100 text-red-600
+              {% elif t.status == 'reserved' %}bg-gold-300/40 text-gold-700
+              {% else %}bg-stone-200 text-stone-500{% endif %}">
+              {{ t.get_status_display }}
+            </span>
+          </p>
+          <p class="mt-1 text-xs text-stone-500">ظرفیت {{ t.capacity|fa_num }} نفر</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- staff-only status change -->
+        <form method="post" action="{% url 'table_set_status' t.pk %}" class="flex items-center gap-1">
+          {% csrf_token %}
+          <select name="status" class="input w-auto py-1.5 text-xs">
+            <option value="available" {% if t.status == 'available' %}selected{% endif %}>آزاد</option>
+            <option value="occupied" {% if t.status == 'occupied' %}selected{% endif %}>اشغال</option>
+            <option value="reserved" {% if t.status == 'reserved' %}selected{% endif %}>رزروشده</option>
+            <option value="disabled" {% if t.status == 'disabled' %}selected{% endif %}>خارج از سرویس</option>
+          </select>
+          <button class="btn-ghost px-2 py-1.5 text-xs">ثبت</button>
+        </form>
+
+        <a href="{% url 'qr_download' t.pk %}" class="btn-outline px-3 py-1.5 text-xs">دانلود PNG</a>
+
+        {% if panel_can.tables_manage %}
+        <form method="post" action="{% url 'table_delete' t.pk %}"
+              data-confirm="میز «{{ t.name }}» حذف شود؟ کد QR آن دیگر کار نمی‌کند.">
+          {% csrf_token %}
+          <button class="btn-ghost px-2 py-1.5 text-xs text-red-500">حذف</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endwith %}
+    {% empty %}
+    <div class="card p-10 text-center text-sm text-stone-400">
+      میزی تعریف نکرده‌اید؛ از فرم کنار همین جا شروع کنید.
+    </div>
+    {% endfor %}
+  </div>
+
+  <div>
+    <div class="card p-6">
+      <h2 class="font-black text-coffee-900">میز جدید</h2>
+      <form method="post" class="mt-4 space-y-4">{% csrf_token %}
+        <input type="hidden" name="form" value="create">
+        <div>
+          <label class="label" for="id_name">نام / شماره میز *</label>
+          <input type="text" name="name" id="id_name" class="input" placeholder="مثلاً ۳ یا تراس ۱" required>
+        </div>
+        <div>
+          <label class="label" for="id_capacity">ظرفیت</label>
+          <input type="number" name="capacity" id="id_capacity" class="input w-28" value="4" min="1">
+        </div>
+        <button type="submit" class="btn-primary w-full">افزودن میز</button>
+      </form>
+
+      <div class="mt-6 rounded-xl border border-dashed border-coffee-300 bg-coffee-50 p-4 text-xs leading-6 text-coffee-800">
+        💡 کدهای QR را دانلود و روی پایه میز یا زیر بشقاب چاپ کنید.
+        مشتری اسکن می‌کند و مستقیم به منوی همان میز می‌رسد.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

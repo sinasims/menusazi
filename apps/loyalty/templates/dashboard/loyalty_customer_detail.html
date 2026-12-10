@@ -1,0 +1,86 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}مشتری {{ profile.display_name }}{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <a href="{% url 'loyalty_customer_list' %}" class="text-xs font-bold muted text-stone-400">← بازگشت به باشگاه مشتریان</a>
+    <h1 class="mt-1 text-xl font-black text-coffee-950">{{ profile.display_name }}</h1>
+    <p class="mt-1 text-xs muted text-stone-500" dir="ltr">{{ profile.phone }}</p>
+  </div>
+  <span class="badge bg-coffee-100 text-coffee-800">{{ profile.get_tier_display }}</span>
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <div class="card p-6">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="font-black text-coffee-900">دفترکل امتیازها</h2>
+        <span class="text-xs muted text-stone-400">موجودی: {{ profile.points|fa_int }} امتیاز</span>
+      </div>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full text-right text-sm">
+          <thead class="bg-stone-50 text-xs text-stone-500">
+            <tr>
+              <th class="table-th">زمان</th>
+              <th class="table-th">نوع</th>
+              <th class="table-th">امتیاز</th>
+              <th class="table-th">سفارش</th>
+              <th class="table-th">توضیح</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-100">
+            {% for entry in entries %}
+            <tr>
+              <td class="table-td text-xs muted text-stone-400">{{ entry.created_at|jalali_time }}</td>
+              <td class="table-td"><span class="badge bg-stone-100 text-stone-600">{{ entry.get_kind_display }}</span></td>
+              <td class="table-td font-black {% if entry.points < 0 %}text-red-600{% else %}text-emerald-700{% endif %}">{{ entry.points|fa_int }}</td>
+              <td class="table-td text-xs" dir="ltr">{% if entry.order %}{{ entry.order.display_number }}{% else %}—{% endif %}</td>
+              <td class="table-td text-xs muted text-stone-500">{{ entry.note|default:'—' }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="table-td py-10 text-center muted text-stone-400">تغییری در امتیازها ثبت نشده است.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-6">
+    <div class="card p-6">
+      <h2 class="font-black text-coffee-900">خلاصه مشتری</h2>
+      <dl class="mt-4 space-y-2 text-sm">
+        <div class="flex justify-between"><dt class="muted text-stone-500">امتیاز فعلی</dt><dd class="font-black brand-text">{{ profile.points|fa_int }}</dd></div>
+        <div class="flex justify-between"><dt class="muted text-stone-500">تعداد سفارش</dt><dd class="font-bold">{{ profile.orders_count|fa_int }}</dd></div>
+        <div class="flex justify-between"><dt class="muted text-stone-500">مجموع خرید</dt><dd class="font-bold">{{ profile.total_spent|fa_money }}</dd></div>
+        <div class="flex justify-between"><dt class="muted text-stone-500">آخرین سفارش</dt><dd class="font-bold">{{ profile.last_order_at|jalali }}</dd></div>
+        <div class="flex justify-between"><dt class="muted text-stone-500">تاریخ عضویت</dt><dd class="font-bold">{{ profile.joined_at|jalali }}</dd></div>
+        <div class="flex justify-between"><dt class="muted text-stone-500">تولد</dt><dd class="font-bold">{{ profile.birthday|jalali|default:'—' }}</dd></div>
+        <div class="flex justify-between"><dt class="muted text-stone-500">رضایت تبلیغات</dt><dd class="font-bold">{% if profile.marketing_opt_in %}بله{% else %}خیر{% endif %}</dd></div>
+      </dl>
+    </div>
+
+    <div class="card p-6">
+      <h2 class="font-black text-coffee-900">تعدیل دستی امتیاز</h2>
+      <p class="mt-1 text-xs muted text-stone-500">هر تعدیل در دفترکل ثبت و قابل پیگیری است.</p>
+      <form method="post" action="{% url 'loyalty_adjust' profile.pk %}" class="mt-4 space-y-3">
+        {% csrf_token %}
+        <div>
+          <label class="block text-xs font-bold mb-1">{{ form.points.label }}</label>
+          {{ form.points }}
+          {% for error in form.points.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">{{ form.note.label }}</label>
+          {{ form.note }}
+          {% for error in form.note.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+        <button class="btn-primary w-full">ثبت تعدیل</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

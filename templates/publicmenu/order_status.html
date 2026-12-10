@@ -1,0 +1,429 @@
+{% load static fa_extras %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>وضعیت سفارش {{ order.display_number }} — {{ store.name }}</title>
+  <meta name="description" content="وضعیت سفارش {{ order.display_number }} — {{ store.name }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+  <link rel="stylesheet" href="{% static 'dist/output.css' %}">
+  <link rel="stylesheet" href="{% static 'src/menu-lux.css' %}?v=20261204m">
+  <link rel="stylesheet" href="{% static 'src/menu-account.css' %}?v=20261205d">
+  <style>
+    :root {
+      --brand: #874e37;
+      --accent: #f59e0b;
+    }
+  </style>
+</head>
+<body class="mlx-body antialiased">
+
+  <!-- Icon sprite (SVG, no emoji) -->
+  <svg class="mlx-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 8h13v7a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V8Z"/><path d="M17 9h2.5a2.5 0 0 1 0 5H17"/><path d="M7 3v2M11 2v3M15 3v2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20.5a7.5 0 0 0 15 0"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95z"/></symbol>
+  </svg>
+
+  <div class="mlx-ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <!-- ============================ Order hero ============================ -->
+  <header class="acc-hero">
+    {% if store.cover %}
+    <div class="acc-hero-media"><img src="{{ store.cover.url }}" alt="" fetchpriority="high"></div>
+    {% else %}
+    <div class="acc-hero-media acc-no-cover"></div>
+    {% endif %}
+    <div class="acc-hero-veil"></div>
+    <div class="acc-hero-inner">
+      <span class="acc-logo-fallback"><svg class="mlx-icon"><use href="#i-cup"></use></svg></span>
+      <div class="min-w-0">
+        <p class="acc-eyebrow">
+          <span>پیگیری سفارش · {{ store.name }}</span>
+        </p>
+        <p class="acc-hero-title">{{ order.display_number }}</p>
+        <p class="acc-hero-sub">ثبت‌شده در {{ order.created_at|jalali }} {{ order.created_at|jalali_time }} — خبر را از فروشگاه بگیر.</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================ Order status ============================ -->
+  <main class="acc-page acc-page--wide">
+
+    <div class="acc-top-actions">
+      <a class="acc-btn" href="{% url 'menu_page' slug=store.slug %}">
+        <svg class="mlx-icon mlx-icon--sm"><use href="#i-cup"></use></svg>
+        بازگشت به منو
+      </a>
+    </div>
+
+    {% if just_paid %}
+    <div class="acc-status-banner acc-status-banner--ok">
+      ✅ پرداخت شما تأیید شد. سفارش در انتظار پذیرش فروشگاه است.
+    </div>
+    {% elif pay_failed %}
+    <div class="acc-status-banner acc-status-banner--err">
+      ❌ پرداخت تأیید نشد. می‌توانید دوباره تلاش کنید.
+    </div>
+    {% elif recheck_failed %}
+    <div class="acc-status-banner acc-status-banner--wait">
+      ⏳ پرداخت هنوز تأیید نشده است. اگر پول کسر شده، چند دقیقه دیگر دوباره بررسی کنید.
+    </div>
+    {% endif %}
+
+    <section class="acc-card mlx-glass">
+      <div class="acc-section-head">
+        <h2>وضعیت سفارش</h2>
+        <span class="acc-rule"></span>
+      </div>
+      <div class="acc-status-row">
+        <span class="acc-status-key">وضعیت سفارش</span>
+        <span class="acc-status-val">{{ order.get_status_display }}</span>
+      </div>
+      <div class="acc-status-row">
+        <span class="acc-status-key">وضعیت پرداخت</span>
+        <span class="acc-status-val">{{ order.get_payment_status_display }}</span>
+      </div>
+      <div class="acc-status-row">
+        <span class="acc-status-key">روش پرداخت</span>
+        <span class="acc-status-val">{{ order.get_payment_method_display }}</span>
+      </div>
+      {% if order.table %}
+      <div class="acc-status-row">
+        <span class="acc-status-key">میز</span>
+        <span class="acc-status-val">میز {{ order.table.name }}</span>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="acc-card mlx-glass">
+      <div class="acc-section-head">
+        <h2>اقلام سفارش</h2>
+        <span class="acc-rule"></span>
+      </div>
+      <div class="mt-3 space-y-2">
+        {% for item in items %}
+        <div class="flex items-start justify-between gap-3 border-b border-stone-100 pb-2 text-xs last:border-0">
+          <div>
+            <p class="font-black">{{ item.product_name }} <span class="text-stone-400">× {{ item.quantity|fa_num }}</span></p>
+            {% if item.options %}
+            <p class="mt-0.5 text-[11px] muted text-stone-500">
+              {% for o in item.options %}{{ o.name }}{% if not forloop.last %}، {% endif %}{% endfor %}
+            </p>
+            {% endif %}
+          </div>
+          <span class="font-black">{{ item.line_total|fa_int }} تومان</span>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="mt-3 space-y-1 border-t border-stone-200 pt-3 text-xs">
+        <div class="flex justify-between"><span class="muted text-stone-500">مبلغ اقلام</span><span>{{ order.items_amount|fa_int }} تومان</span></div>
+        {% if order.discount_amount %}
+        <div class="flex justify-between"><span class="muted text-stone-500">تخفیف</span><span>- {{ order.discount_amount|fa_int }} تومان</span></div>
+        {% endif %}
+        {% if order.delivery_fee %}
+        <div class="flex justify-between"><span class="muted text-stone-500">هزینه ارسال</span><span>{{ order.delivery_fee|fa_int }} تومان</span></div>
+        {% endif %}
+        <div class="flex justify-between text-sm font-black"><span>جمع کل</span><span>{{ order.total_amount|fa_int }} تومان</span></div>
+      </div>
+    </section>
+
+    {% if order.payment_method == 'online' and order.payment_status != 'paid' and order.status == 'pending_payment' %}
+    {% if payment.authority %}
+    <p class="acc-lead" style="margin-top: 14px">پرداخت را انجام دادهاید ولی صفحه برنگشت؟ وضعیت همان تراکنش را دوباره بررسی کنید:</p>
+    <form method="post" action="{% url 'orders_pay_recheck' slug=store.slug token=order.token %}" class="mt-2">
+      {% csrf_token %}
+      <button type="submit" class="acc-btn">🔎 بررسی وضعیت پرداخت</button>
+    </form>
+    {% endif %}
+    <form method="post" action="{% url 'orders_public_start_pay' slug=store.slug token=order.token %}" class="mt-4" data-pay-start>
+      {% csrf_token %}
+      <button type="submit" class="acc-btn acc-btn--ghost">💳 تلاش مجدد پرداخت</button>
+    </form>
+    <p id="pay-retry-message" class="hidden rounded-xl px-3 py-2 text-xs font-bold" style="margin-top: 8px"></p>
+    {% elif order.payment_method != 'online' %}
+    <div class="acc-hint" style="margin-top: 16px">
+      روش پرداخت شما «{{ order.get_payment_method_display }}» است؛ لطفاً هنگام تحویل، مبلغ را پرداخت کنید.
+    </div>
+    {% endif %}
+
+    {% if reviewable %}
+    <!-- ============================ Reviews ============================ -->
+    <section id="review" class="acc-card mlx-glass rv-card">
+      <div class="acc-section-head">
+        <h2>نظرتان را بگذارید</h2>
+        <span class="acc-rule"></span>
+      </div>
+      <p class="rv-lead">
+        به هر قلم از این سفارش امتیاز بدهید؛ نظر شما به انتخاب بقیهٔ مشتری‌ها کمک می‌کند.
+        {% if not review_items %}<span>این سفارش قلمی برای نظردهی ندارد.</span>{% endif %}
+      </p>
+
+      {% for item in review_items %}
+      {% with review=existing_reviews|get_item:item.product_id rating=product_ratings|get_item:item.product_id %}
+      <form class="rv-form" method="post" novalidate
+            action="{% url 'orders_public_review' slug=store.slug token=order.token %}"
+            data-review-form data-product="{{ item.product_id }}">
+        {% csrf_token %}
+        <div class="rv-head">
+          <span class="rv-name">{{ item.product_name }}</span>
+          <span class="rv-avg"{% if not rating %} hidden{% endif %} data-avg>
+            {% if rating %}
+            <svg class="mlx-icon mlx-icon--sm" aria-hidden="true"><use href="#i-star"></use></svg>
+            <b>{{ rating.avg|floatformat:1|fa_num }}</b>
+            <small>({{ rating.count|fa_num }} نظر)</small>
+            {% endif %}
+          </span>
+        </div>
+
+        <fieldset class="rv-stars">
+          <legend class="rv-legend">امتیاز شما برای {{ item.product_name }} (از ۵)</legend>
+          {% for value in "12345" %}
+          <label class="rv-star" data-value="{{ value }}">
+            <input type="radio" name="rating_{{ item.product_id }}" value="{{ value }}"
+                   aria-label="امتیاز {{ value }} از ۵"
+                   {% if review.rating == forloop.counter %}checked{% endif %}>
+            <svg class="mlx-icon" aria-hidden="true"><use href="#i-star"></use></svg>
+            <span class="rv-num">{{ value }}</span>
+          </label>
+          {% endfor %}
+        </fieldset>
+
+        <label class="rv-legend" for="rv-comment-{{ item.product_id }}">نظر شما (اختیاری)</label>
+        <textarea id="rv-comment-{{ item.product_id }}" name="comment" class="rv-text"
+                  rows="2" maxlength="1000" placeholder="مثلاً: قهوه عالی بود، فقط کمی دیر آمد…"
+                  >{{ review.comment|default:'' }}</textarea>
+
+        <div class="rv-actions">
+          <button type="submit" class="acc-btn rv-submit">
+            {% if review %}به‌روزرسانی نظر{% else %}ثبت نظر{% endif %}
+          </button>
+          {% if review %}<span class="rv-done">نظر شما ثبت شده است</span>{% endif %}
+        </div>
+        <p class="rv-msg" role="status" aria-live="polite" hidden></p>
+      </form>
+      {% endwith %}
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if order.status_history %}
+    <section class="acc-card mlx-glass">
+      <div class="acc-section-head">
+        <h2>زمان سفارش</h2>
+        <span class="acc-rule"></span>
+      </div>
+      <ol class="rv-timeline">
+        {% for h in order.status_history %}
+        <li class="rv-tl-item">
+          <span class="rv-tl-dot"></span>
+          <div class="min-w-0">
+            <p class="rv-tl-label">{{ h.label }}</p>
+            <p class="rv-tl-at">{{ h.at|jalali }} {{ h.at|jalali_time }}</p>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+
+    <section class="acc-card mlx-glass" id="share">
+      <div class="acc-section-head">
+        <h2>اشتراک با دوستان</h2>
+        <span class="acc-rule"></span>
+      </div>
+      <p class="rv-lead">سفارش <b dir="ltr">{{ order.display_number }}</b> را با پیگیری مشتری به اشتراک بگذارید.</p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="share-native" class="acc-btn">🔗 ثبت در برنامه‌های پیامرسان</button>
+        <a id="share-wa" class="acc-btn acc-btn--ghost" href="" target="_blank" rel="noopener">💬 واتس‌اپ</a>
+        <button type="button" id="share-copy" class="acc-btn acc-btn--ghost">📋 کپی لینک پیگیری</button>
+      </div>
+      <p class="rv-msg" id="share-msg" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <div class="mt-6 text-center">
+      <a href="{% url 'menu_page' slug=store.slug %}" class="acc-links a" style="font-size: 13px; font-weight: 900; color: var(--mlx-gold); text-decoration: none">← بازگشت به منو</a>
+    </div>
+  </main>
+
+  <footer class="acc-foot">
+    <span>© {% now "Y" as current_year %}{{ current_year|fa_num }} {{ store.name }}{% if store.city %} · {{ store.city }}{% endif %}</span>
+    <a href="{% url 'core:home' %}">ساخته‌شده با {{ BRAND_NAME }}</a>
+  </footer>
+
+  <script>
+    /* Online checkout parks the cart snapshot before paying; drop it once the
+       payment is confirmed so the cart does not resurrect after a success. */
+    (function () {
+      var m = window.location.pathname.match(/\/m\/([^/]+)\//);
+      var key = 'kafeyar_cart_pending_' + (m ? m[1] : '');
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('paid') === '1') {
+        try { localStorage.removeItem(key); } catch (e) {}
+      }
+    })();
+
+    /* "تلاش مجدد پرداخت" posts to a JSON endpoint; follow its redirect_url
+       ourselves so the browser actually navigates to the gateway. */
+    (function () {
+      var form = document.querySelector('form[data-pay-start]');
+      if (!form) return;
+      var msg = document.getElementById('pay-retry-message');
+      var btn = form.querySelector('button');
+      function say(text, ok) {
+        if (!msg) return;
+        msg.textContent = text;
+        msg.classList.remove('hidden');
+        msg.classList.toggle('bg-emerald-50', !!ok);
+        msg.classList.toggle('text-emerald-700', !!ok);
+        msg.classList.toggle('bg-red-50', !ok);
+        msg.classList.toggle('text-red-600', !ok);
+      }
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (btn) { btn.disabled = true; btn.textContent = 'در حال انتقال…'; }
+        fetch(form.action, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': (form.querySelector('[name=csrfmiddlewaretoken]') || {}).value || '' }
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok || !res.data.ok) throw new Error(res.data.error || 'خطایی رخ داد.');
+            if (res.data.redirect_url) { window.location.href = res.data.redirect_url; return; }
+            if (res.data.status_url) { window.location.href = res.data.status_url; }
+          })
+          .catch(function (err) {
+            if (btn) { btn.disabled = false; btn.textContent = '💳 تلاش مجدد پرداخت'; }
+            say(err.message || 'ارتباط با درگاه پرداخت برقرار نشد.', false);
+          });
+      });
+    })();
+  </script>
+  <script>
+    /* ---------- product reviews (stars + AJAX submit) ---------- */
+    (function () {
+      var forms = document.querySelectorAll('[data-review-form]');
+      if (!forms.length) return;
+
+      function faDigits(text) {
+        return String(text).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+      }
+
+      function paint(form) {
+        var picked = form.querySelector('input[type=radio]:checked');
+        var value = picked ? Number(picked.value) : 0;
+        form.querySelectorAll('.rv-star').forEach(function (label) {
+          // Filled stars run 1..value — the native radios keep the a11y state.
+          label.classList.toggle('is-on', Number(label.dataset.value) <= value);
+        });
+      }
+
+      function message(form, text, ok) {
+        var box = form.querySelector('.rv-msg');
+        if (!box) return;
+        box.hidden = !text;
+        box.textContent = text || '';
+        box.classList.toggle('rv-msg--ok', !!ok);
+        box.classList.toggle('rv-msg--err', !ok);
+      }
+
+      forms.forEach(function (form) {
+        form.querySelectorAll('.rv-star input').forEach(function (radio) {
+          radio.addEventListener('change', function () { paint(form); });
+        });
+        paint(form);
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var checked = form.querySelector('input[type=radio]:checked');
+          if (!checked) { message(form, 'لطفاً یک ستاره انتخاب کنید.', false); return; }
+          var btn = form.querySelector('.rv-submit');
+          if (btn) btn.disabled = true;
+          message(form, 'در حال ثبت…', true);
+
+          fetch(form.action, {
+            method: 'POST',
+            headers: {
+              'X-CSRFToken': (form.querySelector('[name=csrfmiddlewaretoken]') || {}).value || '',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              product_id: Number(form.dataset.product),
+              rating: Number(checked.value),
+              comment: (form.querySelector('textarea[name=comment]') || {}).value || ''
+            })
+          })
+            .then(function (r) {
+              return r.json().then(function (d) { return { ok: r.ok, data: d }; });
+            })
+            .then(function (res) {
+              if (!res.ok || !res.data.ok) throw new Error(res.data.error || 'ثبت نظر ممکن نشد.');
+              var avg = form.querySelector('[data-avg]');
+              if (avg) {
+                avg.hidden = false;
+                avg.textContent = '';
+                var b = document.createElement('b');
+                b.textContent = faDigits(res.data.avg);
+                var s = document.createElement('small');
+                s.textContent = ' (' + faDigits(res.data.count) + ' نظر)';
+                avg.append(b, s);
+              }
+              var submit = form.querySelector('.rv-submit');
+              if (submit) submit.textContent = 'به‌روزرسانی نظر';
+              message(form, 'نظر شما ثبت شد. سپاس!', true);
+            })
+            .catch(function (err) {
+              message(form, err.message || 'ثبت نظر ممکن نشد؛ لطفاً دوباره تلاش کنید.', false);
+            })
+            .then(function () {
+              if (btn) btn.disabled = false;
+            });
+        });
+      });
+    })();
+
+    /* ---------- share the order tracking link ---------- */
+    (function () {
+      var waBtn = document.getElementById('share-wa');
+      var nativeBtn = document.getElementById('share-native');
+      var copyBtn = document.getElementById('share-copy');
+      var msg = document.getElementById('share-msg');
+      var shareUrl = window.location.origin + "{% url 'orders_public_status' slug=store.slug token=order.token %}";
+      var shareText = '{{ BRAND_NAME|escapejs }} — سفارش ' + '{{ order.display_number }}' + ' — ' + shareUrl;
+
+      if (waBtn) { waBtn.href = 'https://wa.me/?text=' + encodeURIComponent(shareText); }
+
+      function fallBackToWhatsApp() { if (waBtn) { waBtn.click(); } }
+
+      if (nativeBtn) {
+        nativeBtn.addEventListener('click', function () {
+          if (navigator.share) {
+            navigator.share({ title: '{{ BRAND_NAME|escapejs }} — سفارش {{ order.display_number }}', text: 'سفارش من در {{ BRAND_NAME|escapejs }}', url: shareUrl })
+              .catch(function () { fallBackToWhatsApp(); });
+          } else { fallBackToWhatsApp(); }
+        });
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var done = false;
+          function ok() { if (done) return; done = true; if (msg) { msg.hidden = false; msg.textContent = 'لینک پیگیری کپی شد ✓'; } }
+          function fail() { if (msg) { msg.hidden = false; msg.textContent = 'کپی لینک انجام نشد.'; } }
+          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(shareUrl).then(ok, fail); return; }
+          var ta = document.createElement('textarea');
+          ta.value = shareUrl;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); ok(); } catch (e) { fail(); }
+          ta.remove();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

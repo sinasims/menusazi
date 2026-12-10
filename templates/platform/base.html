@@ -1,0 +1,67 @@
+{% load static fa_extras %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}مدیریت سامانه{% endblock %} — {{ BRAND_NAME }}</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="{% static 'dist/output.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-stone-100 text-stone-800">
+<div class="flex min-h-screen">
+
+  <aside class="fixed inset-y-0 right-0 z-40 w-60 border-l border-stone-200 bg-coffee-950 text-stone-300 lg:static">
+    <div class="flex h-16 items-center gap-2 border-b border-white/10 px-5">
+      <span class="grid h-9 w-9 place-items-center rounded-xl bg-gold-500 text-lg text-coffee-950">☕</span>
+      <div>
+        <p class="text-sm font-black text-white">{{ BRAND_NAME }}</p>
+        <p class="text-[10px] text-stone-400">مدیریت سامانه</p>
+      </div>
+    </div>
+    <nav class="space-y-1 px-3 py-4 text-sm font-semibold">
+      <a href="{% url 'platform_home' %}" class="nav-item-dark {% if section == 'overview' %}nav-active-dark{% endif %}">📊 نمای کلی</a>
+      <a href="{% url 'platform_stores' %}" class="nav-item-dark {% if section == 'stores' %}nav-active-dark{% endif %}">🏪 فروشگاه‌ها</a>
+      <a href="{% url 'platform_plans' %}" class="nav-item-dark {% if section == 'plans' %}nav-active-dark{% endif %}">💎 پلن‌های اشتراک</a>
+      <a href="{% url 'platform_domains' %}" class="nav-item-dark {% if section == 'domains' %}nav-active-dark{% endif %}">🌐 دامنه‌ها</a>
+      <a href="{% url 'platform_transactions' %}" class="nav-item-dark {% if section == 'transactions' %}nav-active-dark{% endif %}">💳 تراکنش‌ها</a>
+      <a href="{% url 'platform_blog_list' %}" class="nav-item-dark {% if section == 'blog' %}nav-active-dark{% endif %}">📝 وبلاگ</a>
+      <a href="/django-admin/" class="nav-item-dark">🛠 جنگو ادمین</a>
+      <a href="{% url 'core:home' %}" class="nav-item-dark">↗ سایت اصلی</a>
+    </nav>
+    <div class="absolute inset-x-0 bottom-0 border-t border-white/10 px-4 py-3 text-xs">
+      <form method="post" action="{% url 'auth_logout' %}" class="flex items-center justify-between">
+        {% csrf_token %}
+        <span class="truncate text-stone-400" dir="ltr">{{ request.user.phone|fa_num }}</span>
+        <button class="font-bold text-red-400 hover:underline">خروج</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="flex h-16 items-center justify-between border-b border-stone-200 bg-white px-6">
+      <h1 class="text-sm font-black text-stone-700">{% block header %}مدیریت سامانه{% endblock %}</h1>
+      <span class="badge bg-coffee-100 text-coffee-800">Super Admin</span>
+    </header>
+
+    {% if messages %}
+    <div class="px-6 pt-4">
+      {% for message in messages %}
+      <div class="mb-2 rounded-xl px-4 py-3 text-sm font-semibold shadow-soft
+        {% if message.tags == 'error' %}bg-red-50 text-red-700
+        {% elif message.tags == 'success' %}bg-emerald-50 text-emerald-700
+        {% else %}bg-coffee-50 text-coffee-800{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="flex-1 p-6">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,87 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}گزارش حرکتهای موجودی{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">گزارش حرکتهای موجودی</h1>
+    <p class="mt-1 text-sm text-stone-500">آخرین ۱۰۰حرکت ثبتشده در فروشگاه.</p>
+  </div>
+  <a href="{% url 'inventory_ingredient_list' %}" class="btn-outline">مواد اولیه</a>
+</div>
+
+<div class="card mt-6 p-4">
+  <form method="get" class="flex flex-wrap items-end gap-3">{% csrf_token %}
+    <div>
+      <label class="label" for="filter-ingredient">ماده اولیه</label>
+      <select name="ingredient" id="filter-ingredient" class="input w-48 py-2 text-sm">
+        <option value="">همه مواد</option>
+        {% for item in ingredients %}
+        <option value="{{ item.pk }}" {% if selected_ingredient == item.pk|stringformat:'s' %}selected{% endif %}>{{ item.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="label" for="filter-kind">نوع حرکت</label>
+      <select name="kind" id="filter-kind" class="input w-48 py-2 text-sm">
+        <option value="">همه انواع</option>
+        {% for value, label in kinds %}
+        <option value="{{ value }}" {% if selected_kind == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn-primary py-2">فیلتر</button>
+    <a href="{% url 'inventory_report' %}" class="btn-ghost py-2">پاک کردن</a>
+  </form>
+</div>
+
+<div class="mt-6 grid gap-4 sm:grid-cols-2">
+  <div class="card p-5">
+    <p class="text-xs font-black text-stone-500">حرکت‌های ضایع ثبت‌شده</p>
+    <p class="mt-1 text-2xl font-black text-coffee-900">{{ waste_count }}</p>
+  </div>
+  <div class="card p-5">
+    <p class="text-xs font-black text-stone-500">مقدار کل ضایعات</p>
+    <p class="mt-1 text-2xl font-black text-coffee-900">{{ waste_total|fa_num }}</p>
+  </div>
+</div>
+
+<div class="card mt-6 overflow-x-auto">
+  <table class="w-full min-w-[720px]">
+    <thead class="bg-stone-50">
+      <tr>
+        <th class="table-th">زمان</th>
+        <th class="table-th">ماده اولیه</th>
+        <th class="table-th">نوع</th>
+        <th class="table-th">مقدار</th>
+        <th class="table-th">توضیحات</th>
+        <th class="table-th">مرجع</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-stone-100">
+      {% for movement in movements %}
+      <tr>
+        <td class="table-td text-xs text-stone-500">{{ movement.created_at|jalali_time }}</td>
+        <td class="table-td font-bold text-stone-700">{{ movement.ingredient.name|default:'—' }}</td>
+        <td class="table-td">
+          <span class="badge {% if movement.kind == 'usage' %}bg-amber-100 text-amber-700{% elif movement.kind == 'inbound' %}bg-emerald-100 text-emerald-700{% else %}bg-stone-200 text-stone-600{% endif %}">
+            {{ movement.get_kind_display }}
+          </span>
+        </td>
+        <td class="table-td font-black {% if movement.quantity < 0 %}text-red-600{% else %}text-emerald-700{% endif %}">
+          {{ movement.quantity|fa_num }}
+        </td>
+        <td class="table-td text-xs text-stone-500">{{ movement.note|default:'—' }}</td>
+        <td class="table-td text-xs text-stone-400" dir="ltr">{{ movement.reference|default:'—' }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" class="px-4 py-12 text-center text-sm text-stone-400">حرکتی مطابق فیلتر پیدا نشد.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

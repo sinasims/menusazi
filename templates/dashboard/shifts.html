@@ -1,0 +1,119 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}برنامه شیفت‌ها{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">برنامه شیفت‌ها</h1>
+    <p class="mt-1 text-sm text-stone-500">برنامهٔ سادهٔ شیفت برای کارکنان فروشگاه.</p>
+  </div>
+  <a href="{% url 'staff_list' %}" class="btn-outline">← بازگشت به کارکنان</a>
+</div>
+
+<div class="card mt-6 p-5">
+  <h2 class="font-black text-coffee-900">ثبت شیفت جدید</h2>
+  <form method="post" action="{% url 'staff_shift_create' %}" class="mt-4 grid gap-4 sm:grid-cols-2">
+    {% csrf_token %}
+    <div>
+      <label class="label" for="shift-staff">کارکنان</label>
+      <select id="shift-staff" name="staff" class="input w-full py-2" required>
+        <option value="">— انتخاب کارکن —</option>
+        {% for m in staff_memberships %}
+        <option value="{{ m.pk }}">{{ m.user.get_full_name|default:m.user.phone }} — {{ m.get_role_display }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="label" for="shift-date">تاریخ</label>
+      <input id="shift-date" name="date" type="text" class="input jalali-input w-full py-2" required
+             placeholder="۱۴۰۵/۰۹/۱۰" dir="ltr" inputmode="numeric" data-jalali="date">
+      <input type="hidden" name="date_gregorian" id="shift-date-gregorian">
+    </div>
+    <div>
+      <label class="label" for="shift-start">زمان شروع</label>
+      <input id="shift-start" name="start_time" type="time" class="input w-full py-2" required>
+    </div>
+    <div>
+      <label class="label" for="shift-end">زمان پایان</label>
+      <input id="shift-end" name="end_time" type="time" class="input w-full py-2" required>
+    </div>
+    <div class="sm:col-span-2">
+      <button type="submit" class="btn-primary">ثبت شیفت</button>
+    </div>
+  </form>
+</div>
+
+<div class="card mt-6 overflow-x-auto">
+  <table class="w-full min-w-[720px]">
+    <thead class="bg-stone-50">
+      <tr>
+        <th class="table-th">کارکنان</th>
+        <th class="table-th">تاریخ</th>
+        <th class="table-th">زمان</th>
+        <th class="table-th">توضیح</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-stone-100">
+      {% for shift in shifts %}
+      <tr>
+        <td class="table-td font-bold text-stone-800">{{ shift.staff.get_full_name|default:shift.staff.phone }}</td>
+        <td class="table-td">{{ shift.date|jalali }}</td>
+        <td class="table-td font-black text-coffee-800">{{ shift.start_time|date:"H:i" }} — {{ shift.end_time|date:"H:i" }}</td>
+        <td class="table-td text-stone-500">{{ shift.note|default:'—' }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4" class="px-4 py-12 text-center text-sm text-stone-400">برنامه‌ای ثبت نشده است.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var dateInput = document.getElementById('shift-date');
+  var hiddenInput = document.getElementById('shift-date-gregorian');
+  if (!dateInput || !hiddenInput) return;
+
+  // Use the global KafeYarJalali API if available
+  var api = window.KafeYarJalali;
+
+  function setHidden(j) {
+    if (api && j) {
+      hiddenInput.value = api.toISO(j);
+    }
+  }
+
+  // Listen for date selection from the Jalali picker
+  dateInput.addEventListener('input', function () {
+    if (api) {
+      var j = api.parse(this.value);
+      setHidden(j);
+    }
+  });
+
+  // Also set on change (when picker closes)
+  dateInput.addEventListener('change', function () {
+    if (api) {
+      var j = api.parse(this.value);
+      setHidden(j);
+    }
+  });
+
+  // Initialize with today's Gregorian date if empty
+  if (!dateInput.value) {
+    var today = new Date();
+    var j = api ? api.toJalaali(today.getFullYear(), today.getMonth() + 1, today.getDate()) : null;
+    if (j) {
+      dateInput.value = api.format(j);
+      setHidden(j);
+    }
+  }
+})();
+</script>
+{% endblock %}

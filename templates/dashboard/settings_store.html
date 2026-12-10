@@ -1,0 +1,299 @@
+{% extends 'dashboard/base.html' %}
+{% load static fa_extras %}
+
+{% block title %}تنظیمات فروشگاه{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'vendor/quill/quill.snow.css' %}?v=2.0.3">
+<style>
+  /* Quill inserts the toolbar as a *sibling* of #about-editor (it becomes the
+     .ql-container), so every rule below is scoped to the wrapper. */
+  #about-editor-wrap { background: #fff; border: 1px solid rgba(120,113,108,.25); border-radius: 14px; overflow: hidden; }
+  #about-editor-wrap .ql-toolbar.ql-snow { border: 0; border-bottom: 1px solid rgba(120,113,108,.25); background: #fafaf9; padding: 5px 8px; }
+  /* Undo the panel-wide 44px touch-target rule for icon buttons. */
+  #about-editor-wrap .ql-toolbar.ql-snow button { min-height: 0; height: 24px; }
+  #about-editor-wrap .ql-toolbar.ql-snow .ql-picker { color: #44403c; font-size: 14px; }
+  #about-editor-wrap .ql-toolbar.ql-snow .ql-picker-options { background: #fff; border: 1px solid rgba(120,113,108,.25); }
+  #about-editor-wrap .ql-container.ql-snow { border: 0; font-family: inherit; }
+  #about-editor-wrap .ql-editor { min-height: 220px; font-size: .95rem; line-height: 2; }
+  #about-editor-wrap .ql-editor.ql-blank::before { font-style: normal; color: #a8a29e; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div>
+  <h1 class="text-xl font-black text-coffee-950">تنظیمات فروشگاه</h1>
+  <p class="mt-1 text-sm text-stone-500">اطلاعات، ساعات کاری و جزئیات نمایش‌داده‌شده در منوی عمومی.</p>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="mt-6">{% csrf_token %}
+
+  {% if form.non_field_errors %}
+  <div class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+    {{ form.non_field_errors.0 }}
+  </div>
+  {% endif %}
+
+  <div class="grid gap-6 lg:grid-cols-3">
+    <div class="lg:col-span-2 space-y-6">
+      <div class="card p-6">
+        <h2 class="font-black text-coffee-900">اطلاعات اصلی</h2>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="{{ form.name.id_for_label }}">نام فروشگاه *</label>
+            {{ form.name }}
+            {% for e in form.name.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ e }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="label">نامک (زیردامنه)</label>
+            <input type="text" class="input text-left" dir="ltr" value="{{ panel_store.slug }}" disabled>
+            <p class="mt-1 text-xs text-stone-400">نامک پس از ساخت قابل تغییر نیست.</p>
+          </div>
+          <div>
+            <label class="label" for="{{ form.business_type.id_for_label }}">نوع کسب‌وکار</label>
+            {{ form.business_type }}
+          </div>
+          <div>
+            <label class="label" for="{{ form.phone.id_for_label }}">تلفن *</label>
+            {{ form.phone }}
+            {% for e in form.phone.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ e }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="label" for="{{ form.email.id_for_label }}">ایمیل</label>
+            {{ form.email }}
+          </div>
+          <div>
+            <label class="label" for="{{ form.city.id_for_label }}">شهر</label>
+            {{ form.city }}
+          </div>
+          <div class="sm:col-span-2">
+            <label class="label" for="{{ form.address.id_for_label }}">آدرس</label>
+            {{ form.address }}
+          </div>
+          <div class="sm:col-span-2">
+            <label class="label" for="{{ form.description.id_for_label }}">درباره فروشگاه</label>
+            {{ form.description }}
+          </div>
+          <div>
+            <label class="label" for="{{ form.logo.id_for_label }}">لوگو</label>
+            {{ form.logo }}
+            {% if panel_store.logo %}<img src="{{ panel_store.logo.url }}" class="mt-2 h-14 rounded-xl" alt="لوگو">{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-6">
+        <h2 class="font-black text-coffee-900">موقعیت روی نقشه</h2>
+        <p class="mt-1 text-xs text-stone-500">
+          اختیاری — بعد از ذخیره، دکمهٔ «نمایش روی نقشه» در فوتر منوی عمومی نمایش داده می‌شود.
+          برای برداشتن مختصات از Google Maps: روی نقطهٔ موردنظر راست‌کلیک کنید.
+        </p>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="{{ form.latitude.id_for_label }}">عرض جغرافیایی (Latitude)</label>
+            {{ form.latitude }}
+            {% for e in form.latitude.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ e }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="label" for="{{ form.longitude.id_for_label }}">طول جغرافیایی (Longitude)</label>
+            {{ form.longitude }}
+            {% for e in form.longitude.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+        {% if panel_store.latitude and panel_store.longitude %}
+        <a class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-coffee-700 hover:underline"
+           target="_blank" rel="noopener"
+           href="https://maps.google.com/?q={{ panel_store.latitude }},{{ panel_store.longitude }}">
+          پیش‌نمایش «نمایش روی نقشه» در فوتر منو ↗
+        </a>
+        {% endif %}
+      </div>
+
+      <div class="card p-6">
+        <h2 class="font-black text-coffee-900">متن دربارهٔ ما</h2>
+        <p class="mt-1 text-xs text-stone-500">
+          این متن (داستان، مواد اولیه، ارزش‌ها) در صفحهٔ عمومی «دربارهٔ ما» نمایش داده می‌شود.
+          عکس‌ها هم می‌توانید بکشید و رها کنید یا از دکمهٔ تصویر انتخاب کنید.
+        </p>
+
+        <div id="about-editor-wrap" class="mt-3">
+          <div id="about-editor"></div>
+        </div>
+        {{ form.about_rich }}
+        {% for e in form.about_rich.errors %}<p class="mt-1 text-xs font-semibold text-red-600">{{ e }}</p>{% endfor %}
+
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs text-stone-400">پس از ذخیره، تغییرات بلافاصله در منوی عمومی اعمال می‌شود.</span>
+          <a class="text-xs font-bold text-coffee-700 hover:underline"
+             href="{% url 'menu_about' panel_store.slug %}" target="_blank" rel="noopener">مشاهدهٔ صفحهٔ «دربارهٔ ما» ↗</a>
+        </div>
+      </div>
+
+      <div class="card p-6">
+        <h2 class="font-black text-coffee-900">ساعات کاری</h2>
+        <p class="mt-1 text-xs text-stone-500">وضعیت «باز بودن» منوی عمومی بر اساس این ساعت‌ها و ساعت تهران محاسبه می‌شود.</p>
+        <div class="mt-4 space-y-2">
+          {% for row in day_rows %}
+          <div class="flex flex-wrap items-center gap-3 rounded-xl bg-stone-50 px-4 py-2.5">
+            <span class="w-20 text-sm font-bold text-stone-700">{{ row.label }}</span>
+            <label class="flex items-center gap-1.5 text-xs text-stone-500">
+              <input type="checkbox" name="day_{{ row.key }}_closed" class="rounded"
+                     {% if row.cfg.closed %}checked{% endif %}>
+              تعطیل
+            </label>
+            <label class="flex items-center gap-1.5 text-xs text-stone-500">
+              از
+              <input type="time" name="day_{{ row.key }}_open" class="input w-auto py-1 text-xs"
+                     value="{{ row.cfg.open }}">
+            </label>
+            <label class="flex items-center gap-1.5 text-xs text-stone-500">
+              تا
+              <input type="time" name="day_{{ row.key }}_close" class="input w-auto py-1 text-xs"
+                     value="{{ row.cfg.close }}">
+            </label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card p-6">
+        <h2 class="font-black text-coffee-900">آدرس منو</h2>
+        <code dir="ltr" class="mt-3 block overflow-x-auto rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-xs font-bold text-coffee-800">
+          {{ menu_url }}
+        </code>
+        <button type="button" data-copy="{{ menu_url }}"
+                class="btn-outline mt-3 w-full">کپی لینک</button>
+      </div>
+
+      <div class="card mt-4 p-6">
+        <button type="submit" class="btn-primary w-full">ذخیره تنظیمات</button>
+        <p class="mt-3 text-center text-xs text-stone-400">تغییرات بلافاصله در منوی عمومی اعمال می‌شود.</p>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/quill/quill.js' %}?v=2.0.3"></script>
+<script>
+(function () {
+  var source = document.getElementById('id_about_rich');
+  var host = document.getElementById('about-editor');
+  if (!source || !host || typeof Quill === 'undefined') return;
+
+  var uploadUrl = '{% url "about_image_upload" %}';
+  var csrf = (document.querySelector('[name=csrfmiddlewaretoken]') || {}).value || '';
+
+  var quill = new Quill(host, {
+    theme: 'snow',
+    direction: 'rtl',
+    placeholder: 'داستان کافه، مواد اولیه، ارزش‌ها…',
+    modules: {
+      toolbar: {
+        container: [
+          ['bold', 'italic', 'underline', 'strike'],
+          ['blockquote', 'code-block'],
+          [{ header: 1 }, { header: 2 }, { header: 3 }, { header: 4 }, false],
+          [{ list: 'ordered' }, { list: 'bullet' }],
+          [{ indent: '-1' }, { indent: '+1' }],
+          [{ size: ['small', false, 'large', 'huge'] }],
+          [{ color: [] }, { background: [] }],
+          [{ align: [] }],
+          ['link', 'image', 'clean'],
+          ['undo', 'redo']
+        ],
+        handlers: {
+          image: function () {
+            var input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/jpeg,image/png,image/webp';
+            input.onchange = function () {
+              if (input.files && input.files[0]) upload(input.files[0]);
+            };
+            input.click();
+          }
+        }
+      }
+    }
+  });
+
+  // Seed the editor with whatever the server stored (already sanitised).
+  quill.clipboard.dangerouslyPasteHTML(source.value || '<p><br></p>');
+
+  // The hidden textarea is the value Django submits.
+  var form = source.form;
+  if (form) {
+    form.addEventListener('submit', function () {
+      source.value = quill.root.innerHTML;
+    });
+  }
+
+  function insertImage(url) {
+    var range = quill.getSelection(true);
+    var at = range ? range.index : quill.getLength();
+    quill.insertEmbed(at, 'image', url, 'user');
+    quill.setSelection(at + 1, 0, 'silent');
+  }
+
+  function upload(file) {
+    if (!file || !/^image\//.test(file.type)) return;
+    if (file.size > 5 * 1024 * 1024) {
+      window.alert('حجم تصویر بیشتر از ۵ مگابایت است.');
+      return;
+    }
+    var data = new FormData();
+    data.append('image', file);
+    fetch(uploadUrl, {
+      method: 'POST',
+      body: data,
+      credentials: 'same-origin',
+      headers: { 'X-CSRFToken': csrf }
+    }).then(function (res) {
+      return res.json().then(function (body) {
+        if (!res.ok || !body.ok) throw new Error(body.error || 'آپلود تصویر ناموفق بود.');
+        return body.url;
+      });
+    }).then(insertImage).catch(function (err) {
+      window.alert(err.message || 'آپلود تصویر ناموفق بود.');
+    });
+  }
+
+  // Paste / drop an image straight onto the editor.
+  function extract(event) {
+    var items = (event.clipboardData || event.dataTransfer);
+    if (!items || !items.items) return [];
+    var found = [];
+    for (var i = 0; i < items.items.length; i++) {
+      var item = items.items[i];
+      if (item.kind === 'file') {
+        var file = item.getAsFile();
+        if (file) found.push(file);
+      }
+    }
+    return found;
+  }
+
+  quill.root.addEventListener('paste', function (event) {
+    var files = extract(event);
+    if (files.length) {
+      event.preventDefault();
+      files.forEach(upload);
+    }
+  });
+  quill.root.addEventListener('drop', function (event) {
+    var files = [];
+    if (event.dataTransfer && event.dataTransfer.files) {
+      files = Array.prototype.slice.call(event.dataTransfer.files)
+        .filter(function (f) { return /^image\//.test(f.type); });
+    }
+    if (files.length) {
+      event.preventDefault();
+      files.forEach(upload);
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% load static %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>خطای سرور — {{ BRAND_NAME }}</title>
+  <link rel="stylesheet" href="{% static 'dist/output.css' %}">
+</head>
+<body class="grid min-h-screen place-items-center bg-stone-50 px-4 text-stone-700">
+  <div class="max-w-md text-center">
+    <p class="text-6xl font-black text-coffee-200">500</p>
+    <h1 class="mt-4 text-2xl font-black text-coffee-950">خطایی پیش آمد</h1>
+    <p class="mt-3 text-sm leading-7 text-stone-500">
+      مشکلی در سرور پیش آمده است؛ چند لحظه دیگر دوباره تلاش کنید.
+      اگر ادامه داشت، با پشتیبانی {{ BRAND_NAME }} تماس بگیرید.
+    </p>
+    <button data-reload class="btn-primary mt-8">تلاش دوباره</button>
+  </div>
+  {# Delegated handlers for the data-* actions; CSP blocks inline onclick. #}
+  <script src="{% static 'src/csp-actions.js' %}?v=20261209a" defer></script>
+</body>
+</html>

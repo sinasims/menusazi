@@ -1,0 +1,52 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}پیکها{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">پیکها</h1>
+    <p class="mt-1 text-sm text-stone-500">پیکهایی که میتوانید به سفارشهای تحویل به آدرس اختصاص دهید.</p>
+  </div>
+  <a href="{% url 'courier_create' %}" class="btn-primary">＋ پیک جدید</a>
+</div>
+
+<div class="mt-4 flex flex-wrap gap-2 text-xs font-bold">
+  <a href="{% url 'delivery_board' %}" class="btn-outline">تخته ارسال</a>
+  <a href="{% url 'delivery_zone_list' %}" class="btn-outline">مناطق ارسال</a>
+</div>
+
+<div class="card mt-4 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-right text-sm">
+      <thead class="bg-stone-50 text-xs text-stone-500 dark:bg-stone-800">
+        <tr>
+          <th class="table-th">پیک</th>
+          <th class="table-th">موبایل</th>
+          <th class="table-th">حساب کاربری</th>
+          <th class="table-th">وضعیت</th>
+          <th class="table-th"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100 dark:divide-stone-800">
+        {% for courier in couriers %}
+        <tr class="hover:bg-stone-50 dark:hover:bg-stone-900/60">
+          <td class="table-td font-black">{{ courier.name }}</td>
+          <td class="table-td" dir="ltr">{{ courier.phone }}</td>
+          <td class="table-td text-xs muted text-stone-400">{{ courier.user.phone|default:'—' }}</td>
+          <td class="table-td">
+            <span class="badge {% if courier.is_active %}bg-emerald-100 text-emerald-700{% else %}bg-stone-100 text-stone-500{% endif %}">
+              {% if courier.is_active %}فعال{% else %}غیرفعال{% endif %}
+            </span>
+          </td>
+          <td class="table-td"><a href="{% url 'courier_edit' courier.pk %}" class="text-xs font-black brand-text">ویرایش ←</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="table-td py-12 text-center text-sm muted text-stone-400">هنوز پیکی تعریف نشده است.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

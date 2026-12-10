@@ -1,0 +1,65 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}نظرات مشتریان{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">نظرات مشتریان</h1>
+    <p class="mt-1 text-sm text-stone-500">امتیازهایی که در «آشپزخانه» تحویل داده شده ثبت می‌شوند.</p>
+  </div>
+</div>
+
+<div class="mt-4 grid gap-3 sm:grid-cols-3">
+  <div class="card p-5">
+    <p class="dash-kicker">میانگین امتیاز کل</p>
+    <p class="mt-2 text-3xl font-black text-coffee-900">{{ overall_avg|floatformat:1 }}</p>
+    <p class="mt-1 text-xs text-stone-400">{{ overall_count|fa_num }} نظر فعال</p>
+  </div>
+  <div class="card p-5">
+    <p class="dash-kicker">نظرات نمایش‌داده‌شده</p>
+    <p class="mt-2 text-3xl font-black text-coffee-900">{{ visible_count }}</p>
+    <p class="mt-1 text-xs text-stone-400">{{ total_count|fa_num }} در کل</p>
+  </div>
+  <div class="card p-5">
+    <p class="dash-kicker">بازبینی‌ها</p>
+    <p class="mt-2 text-3xl font-black text-coffee-900">{{ reviews|length }}</p>
+    <p class="mt-1 text-xs text-stone-400">آخرین نظرات نمایش‌داده‌شده</p>
+  </div>
+</div>
+
+<div class="mt-6 grid gap-4">
+  {% for review, product, stats in reviews %}
+  <div class="card p-4">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div class="min-w-0">
+        <p class="font-black text-stone-800">{{ product.name }}</p>
+        <p class="mt-0.5 text-xs text-stone-400">
+          {{ review.order.display_number }} · {{ review.order.customer_name|default:'مشتری' }} ·
+          {{ review.created_at|jalali }} {{ review.created_at|jalali_time }}
+        </p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1 text-sm font-black text-amber-600">
+          <span>★</span> {{ stats.avg|floatformat:1 }}
+          <span class="text-xs font-bold text-stone-400">({{ stats.count|fa_num }} نظر)</span>
+        </span>
+        <form method="post" action="{% url 'catalog_review_toggle' review.pk %}">{% csrf_token %}
+          <button type="submit" class="btn-ghost px-2 py-1 text-xs">
+            {% if review.is_visible %}مخفی کن ←{% else %}نمایش بده ←{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+    {% if review.comment %}
+    <p class="mt-2 text-sm text-stone-600">{{ review.comment }}</p>
+    {% endif %}
+  </div>
+  {% empty %}
+  <div class="card p-8 text-center text-sm text-stone-400">
+    هنوز نظری ثبت نشده است. نظرات از سفارش‌هایی گرفته می‌شود که در آستانهٔ تحویل بودند.
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

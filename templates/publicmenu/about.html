@@ -1,0 +1,184 @@
+{% load static fa_extras %}<!doctype html>
+<html lang="fa" dir="rtl" class="{% if theme.dark_mode == 'dark' %}dark{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>دربارهٔ ما — {{ store.name }}</title>
+  <meta name="description" content="دربارهٔ {{ store.name }} — تیم، داستان و راه‌های تماس{% if store.city %} · {{ store.city }}{% endif %}">
+  <meta name="theme-color" content="{{ theme.primary_color }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+  <link rel="stylesheet" href="{% static 'dist/output.css' %}">
+  <link rel="stylesheet" href="{% static 'src/menu-lux.css' %}?v=20261204m">
+  <link rel="stylesheet" href="{% static 'src/menu-account.css' %}?v=20261205d">
+  <script>
+    // dark mode: explicit choice overrides the device preference
+    (function () {
+      var mode = '{{ theme.dark_mode }}';
+      var dark = mode === 'dark' ||
+        (mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) document.documentElement.classList.add('dark');
+    })();
+  </script>
+  <style>
+    :root {
+      --brand: {{ theme.primary_color }};
+      --accent: {{ theme.accent_color }};
+    }
+    .brand-bg { background-color: var(--brand); }
+    .brand-text { color: var(--brand); }
+    .accent-text { color: var(--accent); }
+    .dark body { background-color: #0c0a09; color: #e7e5e4; }
+    .dark .surface { background-color: #1c1917; border-color: #292524; }
+    .dark .muted { color: #a8a29e; }
+    .dark .chip { background-color: #292524; color: #d6d3d1; }
+  </style>
+</head>
+<body class="mlx-body antialiased">
+
+{% if preview %}
+<div class="bg-amber-400 px-4 py-2 text-center text-xs font-black text-amber-950">
+  حالت پیش‌نمایش — این نسخه هنوز منتشر نشده است.
+</div>
+{% endif %}
+
+<!-- Icon sprite (SVG, no emoji) -->
+<svg class="mlx-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 8h13v7a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V8Z"/><path d="M17 9h2.5a2.5 2.5 0 0 1 0 5H17"/><path d="M7 3v2M11 2v3M15 3v2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3h3l1.5 4-2 1.5a12 12 0 0 0 6.4 6.4l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16 16 0 0 1 4.6 5.2 2 2 0 0 1 6.6 3Z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+</svg>
+
+<div class="mlx-ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<!-- ============================ Hero ============================ -->
+<header class="acc-hero">
+  <div class="acc-hero-media{% if not theme.cover and not store.cover %} acc-no-cover{% endif %}">
+    {% if theme.cover %}
+    <img src="{{ theme.cover.url }}" alt="" fetchpriority="high">
+    {% elif store.cover %}
+    <img src="{{ store.cover.url }}" alt="" fetchpriority="high">
+    {% endif %}
+  </div>
+  <div class="acc-hero-veil"></div>
+
+  <div class="acc-hero-inner">
+    {% if theme.logo %}
+    <img src="{{ theme.logo.url }}" alt="{{ store.name }}" class="acc-logo">
+    {% elif store.logo %}
+    <img src="{{ store.logo.url }}" alt="{{ store.name }}" class="acc-logo">
+    {% else %}
+    <span class="acc-logo-fallback"><svg class="mlx-icon"><use href="#i-cup"></use></svg></span>
+    {% endif %}
+
+    <div class="min-w-0">
+      <p class="acc-eyebrow">
+        <span>دربارهٔ ما · {{ BRAND_NAME }}</span>
+        {% if store.city %}<span>·</span><span>{{ store.city }}</span>{% endif %}
+        {% if open_now %}
+        <span class="mlx-status"><span class="mlx-dot"></span> باز است</span>
+        {% else %}
+        <span class="mlx-status is-closed"><span class="mlx-dot"></span> بسته است</span>
+        {% endif %}
+      </p>
+      <h1>{{ store.name }}</h1>
+      {% if store.description %}<p class="acc-hero-sub">{{ store.description }}</p>{% endif %}
+    </div>
+  </div>
+</header>
+
+<!-- ============================ Content ============================ -->
+<main class="ab-page">
+
+  {% if about_html %}
+  <section class="ab-card mlx-glass">
+    <h2 class="ab-title"><svg class="mlx-icon mlx-icon--sm"><use href="#i-spark"></use></svg> داستان ما</h2>
+    <div class="ab-prose">{{ about_html|safe }}</div>
+  </section>
+  {% elif store.description %}
+  <section class="ab-card mlx-glass">
+    <h2 class="ab-title"><svg class="mlx-icon mlx-icon--sm"><use href="#i-spark"></use></svg> داستان ما</h2>
+    <div class="ab-prose"><p>{{ store.description|linebreaksbr }}</p></div>
+  </section>
+  {% endif %}
+
+  {% if team %}
+  <section class="ab-section">
+    <h2 class="ab-section-title"><svg class="mlx-icon mlx-icon--sm"><use href="#i-user"></use></svg> تیم ما</h2>
+    <div class="ab-team">
+      {% for member in team %}
+      <article class="ab-member mlx-glass">
+        {% if member.photo %}
+        <img src="{{ member.photo.url }}" alt="{{ member.user.get_full_name|default:member.user.phone|fa_num }}" class="ab-avatar" loading="lazy">
+        {% else %}
+        <span class="ab-avatar ab-avatar--fallback"><svg class="mlx-icon"><use href="#i-user"></use></svg></span>
+        {% endif %}
+        <div class="ab-member-body">
+          <h3>{{ member.user.get_full_name|default:member.user.phone|fa_num }}</h3>
+          <p class="ab-role">{{ member.title|default:member.get_role_display }}</p>
+          {% if member.bio %}<p class="ab-bio">{{ member.bio }}</p>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if contact_enabled %}
+  <section class="ab-card mlx-glass">
+    <h2 class="ab-title"><svg class="mlx-icon mlx-icon--sm"><use href="#i-phone"></use></svg> تماس با ما</h2>
+    <div class="ab-contact">
+      {% if store.phone %}
+      <a class="ab-contact-item" href="tel:{{ store.phone }}">
+        <svg class="mlx-icon mlx-icon--sm"><use href="#i-phone"></use></svg>
+        <span dir="ltr">{{ store.phone|fa_num }}</span>
+      </a>
+      {% endif %}
+      {% if store.email %}
+      <a class="ab-contact-item" href="mailto:{{ store.email }}">
+        <svg class="mlx-icon mlx-icon--sm"><use href="#i-spark"></use></svg>
+        <span dir="ltr">{{ store.email }}</span>
+      </a>
+      {% endif %}
+      {% if store.address %}
+      <span class="ab-contact-item">
+        <svg class="mlx-icon mlx-icon--sm"><use href="#i-pin"></use></svg>
+        <span>{{ store.address }}</span>
+      </span>
+      {% endif %}
+      {% if store.latitude and store.longitude %}
+      <a class="ab-contact-item" target="_blank" rel="noopener" href="https://maps.google.com/?q={{ store.latitude }},{{ store.longitude }}">
+        <svg class="mlx-icon mlx-icon--sm"><use href="#i-pin"></use></svg>
+        <span>نمایش روی نقشه</span>
+      </a>
+      {% endif %}
+      {% if store.working_hours %}
+      <span class="ab-contact-item">
+        <svg class="mlx-icon mlx-icon--sm"><use href="#i-clock"></use></svg>
+        <span>{% if open_now %}همین حالا بازیم{% else %}برای امروز بسته‌ایم{% endif %}</span>
+      </span>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="ab-actions">
+    <a class="ab-primary" href="{{ menu_url }}">
+      <svg class="mlx-icon mlx-icon--sm"><use href="#i-cup"></use></svg>
+      بازگشت به منو
+    </a>
+    {% if show_branding %}
+    <a class="ab-brand" href="{% url 'core:home' %}">ساخته‌شده با {{ BRAND_NAME }}</a>
+    {% endif %}
+  </div>
+</main>
+
+<footer class="acc-foot">
+  <span>© {% now "Y" as current_year %}{{ current_year|fa_num }} {{ store.name }}{% if store.city %} · {{ store.city }}{% endif %}</span>
+  <a href="{{ menu_url }}">منوی اصلی</a>
+</footer>
+
+</body>
+</html>

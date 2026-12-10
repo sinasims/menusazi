@@ -1,0 +1,69 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}باشگاه مشتریان{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">باشگاه مشتریان</h1>
+    <p class="mt-1 text-sm text-stone-500">پروفایلها، امتیازها و سطح مشتریان این فروشگاه.</p>
+  </div>
+  <a href="{% url 'campaign_list' %}" class="btn-outline">📣 کمپینها</a>
+</div>
+
+<form method="get" class="card mt-5 flex flex-wrap items-center gap-2 p-4">
+  <input name="q" value="{{ query }}" class="input w-full sm:w-64" placeholder="جستجو براساس نام یا موبایل" dir="auto">
+  <select name="tier" class="input w-auto">
+    <option value="">همه سطوح</option>
+    {% for value, label in tier_choices %}
+    <option value="{{ value }}" {% if tier_filter == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn-primary">فیلتر</button>
+  <a href="{% url 'loyalty_customer_list' %}" class="btn-ghost">پاک کردن</a>
+</form>
+
+<div class="card mt-5 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-right text-sm">
+      <thead class="bg-stone-50 text-xs text-stone-500">
+        <tr>
+          <th class="table-th">مشتری</th>
+          <th class="table-th">موبایل</th>
+          <th class="table-th">سطح</th>
+          <th class="table-th">امتیاز</th>
+          <th class="table-th">سفارشها</th>
+          <th class="table-th">مجموع خرید</th>
+          <th class="table-th">آخرین سفارش</th>
+          <th class="table-th">تبلیغات</th>
+          <th class="table-th"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+        {% for profile in profiles %}
+        <tr class="hover:bg-stone-50">
+          <td class="table-td font-black">{{ profile.display_name }}</td>
+          <td class="table-td" dir="ltr">{{ profile.phone }}</td>
+          <td class="table-td"><span class="badge bg-coffee-100 text-coffee-800">{{ profile.get_tier_display }}</span></td>
+          <td class="table-td font-black brand-text">{{ profile.points|fa_int }}</td>
+          <td class="table-td">{{ profile.orders_count|fa_int }}</td>
+          <td class="table-td">{{ profile.total_spent|fa_money }}</td>
+          <td class="table-td text-xs muted text-stone-400">{{ profile.last_order_at|jalali }}</td>
+          <td class="table-td text-xs">
+            {% if profile.marketing_opt_in %}
+            <span class="badge bg-emerald-100 text-emerald-700">موافق</span>
+            {% else %}
+            <span class="badge bg-stone-100 text-stone-500">مخالف</span>
+            {% endif %}
+          </td>
+          <td class="table-td"><a href="{% url 'loyalty_customer_detail' profile.pk %}" class="text-xs font-black brand-text">جزئیات ←</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="table-td py-12 text-center text-sm muted text-stone-400">هنوز مشتریای ثبت نشده است.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

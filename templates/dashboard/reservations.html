@@ -1,0 +1,73 @@
+{% extends 'dashboard/base.html' %}
+{% load fa_extras %}
+
+{% block title %}رزروهای میز{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-xl font-black text-coffee-950">رزروهای میز</h1>
+    <p class="mt-1 text-sm text-stone-500">درخواستهای رزرو مشتریان را تأیید یا لغو کنید. وضعیت میز بهصورت خودکار تغییر نمیکند.</p>
+  </div>
+  <span id="live-status" class="badge bg-stone-200 text-stone-500">در حال اتصال…</span>
+</div>
+
+<form method="get" class="mt-5 flex flex-wrap items-center gap-2">
+  <select name="status" class="input w-auto">
+    <option value="">همه وضعیتها</option>
+    {% for value, label in status_choices %}
+    <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn-primary">فیلتر</button>
+  <a href="{% url 'reservation_list' %}" class="btn-ghost">پاک کردن</a>
+</form>
+{% include 'dashboard/partials/pagination.html' with nav_id='pager-top' %}
+
+<div class="card mt-5 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-right text-sm">
+      <thead class="bg-stone-50 text-xs text-stone-500 dark:bg-stone-800">
+        <tr>
+          <th class="table-th">مشتری</th>
+          <th class="table-th">تاریخ و ساعت</th>
+          <th class="table-th">نفرات</th>
+          <th class="table-th">میز</th>
+          <th class="table-th">توضیحات</th>
+          <th class="table-th">وضعیت</th>
+          <th class="table-th">اقدام</th>
+        </tr>
+      </thead>
+      <tbody id="reservations-rows" class="divide-y divide-stone-100 dark:divide-stone-800">
+        {% for r in reservations %}
+        <tr data-reservation-id="{{ r.pk }}">
+          <td class="table-td">
+            <p class="font-black">{{ r.customer_name }}</p>
+            <p class="text-[11px] muted text-stone-400" dir="ltr">{{ r.phone }}</p>
+          </td>
+          <td class="table-td text-xs"><span class="font-bold">{{ r.reserve_date|jalali }}</span><span class="block muted text-stone-400">{{ r.reserve_time|fa_num }}</span></td>
+          <td class="table-td text-xs">{{ r.party_size|fa_num }} نفر</td>
+          <td class="table-td text-xs">{{ r.table.name|default:'—' }}</td>
+          <td class="table-td text-xs muted text-stone-500">{{ r.note|default:'—' }}</td>
+          <td class="table-td"><span data-reservation-status class="badge bg-coffee-100 text-coffee-800">{{ r.get_status_display }}</span></td>
+          <td class="table-td">
+            <form data-live-form="status" method="post" action="{% url 'reservation_set_status' r.pk %}" class="flex items-center gap-1">
+              {% csrf_token %}
+              <select name="status" class="input w-auto py-1 text-[11px]">
+                {% for value, label in r.status_choices %}
+                <option value="{{ value }}" {% if r.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn-outline px-2 py-1 text-[11px]">ذخیره</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="table-td py-12 text-center text-sm muted text-stone-400">درخواست رزروی وجود ندارد.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'dashboard/partials/pagination.html' with nav_id='pager-bottom' %}
+</div>
+{% endblock %}

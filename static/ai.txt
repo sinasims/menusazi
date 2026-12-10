@@ -1,0 +1,37 @@
+# ai.txt — AI Training Data Preferences for منوسازی / MenuSazi
+# See: https://github.com/ai-txt/ai-txt-spec
+
+# This file declares preferences for how AI systems may use content from this site.
+# It does not create legal rights; it expresses intent for responsible AI training.
+
+# Platform content (landing, blog, docs) — allowed for training with attribution
+Allow: /blog/
+Allow: /privacy/
+Allow: /terms/
+
+# Public menus (tenant content) — owners control via their own settings
+# Default: disallow unless store explicitly opts in
+Disallow: /m/
+
+# Dashboard, auth, API — private, never for training
+Disallow: /dashboard/
+Disallow: /auth/
+Disallow: /api/
+Disallow: /django-admin/
+Disallow: /manage/
+Disallow: /billing/
+Disallow: /register/
+
+# Static assets — allowed (icons, fonts, CSS)
+Allow: /static/
+Allow: /favicon.ico
+Allow: /site.webmanifest
+
+# Crawl-delay for polite AI crawlers (seconds)
+Crawl-delay: 10
+
+# Sitemap for discovery
+Sitemap: https://menusazi.ir/sitemap.xml
+
+# Contact for AI-related inquiries
+# Email: ai@menusazi.ir

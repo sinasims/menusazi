@@ -1,0 +1,284 @@
+{# SEO meta tags template - Comprehensive SEO, Open Graph, Twitter Card & JSON-LD #}
+{# Usage: {% include "seo/meta_tags.html" with seo=seo_context brand_name=... %} #}
+
+{% load static fa_extras %}
+
+{# Canonical URL #}
+<link rel="canonical" href="{{ seo.canonical|default:seo.url|default:request.build_absolute_uri }}">
+
+{# Robots #}
+<meta name="robots" content="{{ seo.robots|default:'index,follow' }}">
+
+{# Open Graph #}
+<meta property="og:type" content="{% if seo.type == 'article' %}article{% else %}website{% endif %}">
+<meta property="og:title" content="{{ seo.title|default:brand_name }}">
+<meta property="og:description" content="{{ seo.description|default:brand_tagline }}">
+<meta property="og:url" content="{{ seo.url|default:request.build_absolute_uri }}">
+{# Image with proper default handling - use static template tag #}
+<meta property="og:image" content="{% if seo.image %}{{ seo.image }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'vendor/brand/og-default.png' %}{% endif %}">
+<meta property="og:image:alt" content="{{ seo.image_alt|default:seo.title|default:brand_name }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="{{ seo.site_name|default:brand_name }}">
+<meta property="og:locale" content="{{ seo.locale|default:'fa_IR' }}">
+
+{# Article-specific OG tags #}
+{% if seo.type == "article" and seo.article %}
+  <meta property="article:published_time" content="{{ seo.article.published_time|date:'c' }}">
+  {% if seo.article.modified_time %}
+    <meta property="article:modified_time" content="{{ seo.article.modified_time|date:'c' }}">
+  {% endif %}
+  {% if seo.article.author %}
+    <meta property="article:author" content="{{ seo.article.author }}">
+  {% endif %}
+  {% if seo.article.section %}
+    <meta property="article:section" content="{{ seo.article.section }}">
+  {% endif %}
+  {% for tag in seo.article.tags %}
+    <meta property="article:tag" content="{{ tag }}">
+  {% endfor %}
+{% endif %}
+
+{# Product-specific OG tags #}
+{% if seo.type == "product" and seo.product %}
+  <meta property="product:price:amount" content="{{ seo.product.price }}">
+  <meta property="product:price:currency" content="{{ seo.product.currency|default:'IRR' }}">
+  {% if seo.product.availability %}
+    <meta property="product:availability" content="{{ seo.product.availability }}">
+  {% endif %}
+  {% if seo.product.brand %}
+    <meta property="product:brand" content="{{ seo.product.brand }}">
+  {% endif %}
+  {% if seo.product.sku %}
+    <meta property="product:sku" content="{{ seo.product.sku }}">
+  {% endif %}
+{% endif %}
+
+{# Twitter Card #}
+<meta name="twitter:card" content="{{ seo.twitter_card|default:'summary_large_image' }}">
+<meta name="twitter:title" content="{{ seo.title|default:brand_name }}">
+<meta name="twitter:description" content="{{ seo.description|default:brand_tagline }}">
+{# Twitter image with proper default handling #}
+<meta name="twitter:image" content="{% if seo.image %}{{ seo.image }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'vendor/brand/og-default.png' %}{% endif %}">
+<meta name="twitter:image:alt" content="{{ seo.image_alt|default:seo.title|default:brand_name }}">
+{% if seo.twitter_site %}
+  <meta name="twitter:site" content="{{ seo.twitter_site }}">
+{% endif %}
+
+{# Additional meta #}
+<meta name="theme-color" content="{{ theme.primary_color|default:'#874e37' }}">
+
+{# JSON-LD Structured Data #}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {# Organization / Brand - Platform level for landing, Store level for store pages #}
+    {
+      "@type": "Organization",
+      "@id": "{{ request.scheme }}://{{ request.get_host }}/#organization",
+      "name": "{{ seo.organization_name|default:brand_name }}",
+      "alternateName": "{{ seo.organization_alternate_name|default:brand_name_latin }}",
+      "url": "{{ seo.organization_url }}",
+      {% if seo.organization_same_as %}
+      "sameAs": [
+        {% for url in seo.organization_same_as %}
+        "{{ url }}"{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      ],
+      {% endif %}
+      {% if seo.organization_phone %}
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "{{ seo.organization_phone }}",
+        "contactType": "customer service",
+        "availableLanguage": ["Persian", "English"],
+        "areaServed": "IR"
+      },
+      {% endif %}
+      "logo": {
+        "@type": "ImageObject",
+        "url": "{{ seo.organization_logo }}",
+        "width": 512,
+        "height": 512,
+        "caption": "{{ seo.organization_name|default:brand_name }}"
+      }
+    },
+    {# WebSite #}
+    {
+      "@type": "WebSite",
+      "@id": "{{ request.scheme }}://{{ request.get_host }}/#website",
+      "url": "{{ request.scheme }}://{{ request.get_host }}/",
+      "name": "{{ brand_name }}",
+      "description": "{{ brand_tagline }}",
+      "publisher": { "@id": "{{ request.scheme }}://{{ request.get_host }}/#organization" },
+      "inLanguage": "fa-IR"
+    }
+  ]
+}
+</script>
+
+{# Page-specific JSON-LD #}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {% if seo.type == "article" and seo.article %}
+    {# BlogPosting / Article #}
+    {
+      "@type": "BlogPosting",
+      "@id": "{{ seo.url|default:request.build_absolute_uri }}#article",
+      "headline": "{{ seo.title|default:brand_name }}",
+      "description": "{{ seo.description|default:brand_tagline }}",
+      "image": "{% if seo.image %}{{ seo.image }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'vendor/brand/og-default.png' %}{% endif %}",
+      "datePublished": "{{ seo.article.published_time|date:'c' }}",
+      {% if seo.article.modified_time %}
+        "dateModified": "{{ seo.article.modified_time|date:'c' }}",
+      {% endif %}
+      "author": {
+        "@type": "Person",
+        "name": "{{ seo.article.author|default:brand_name }}"
+      },
+      "publisher": { "@id": "{{ request.scheme }}://{{ request.get_host }}/#organization" },
+      "mainEntityOfPage": { "@id": "{{ seo.url|default:request.build_absolute_uri }}#webpage" },
+      "articleSection": "{{ seo.article.section|default:'Blog' }}",
+      "keywords": "{% for tag in seo.article.tags %}{{ tag }}{% if not forloop.last %}, {% endif %}{% endfor %}",
+      "inLanguage": "fa-IR"
+    },
+    {# BreadcrumbList for article #}
+    {% if seo.breadcrumbs %}
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {% for crumb in seo.breadcrumbs %}
+        {
+          "@type": "ListItem",
+          "position": {{ forloop.counter }},
+          "item": {
+            "@id": "{{ crumb.url }}",
+            "name": "{{ crumb.name }}"
+          }
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      ]
+    },
+    {% endif %}
+    {% endif %}
+
+    {% if seo.type == "product" and seo.product %}
+    {# Product (menu item) #}
+    {
+      "@type": "Product",
+      "@id": "{{ seo.url|default:request.build_absolute_uri }}#product",
+      "name": "{{ seo.title|default:brand_name }}",
+      "description": "{{ seo.description|default:brand_tagline }}",
+      "image": "{% if seo.image %}{{ seo.image }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'vendor/brand/og-default.png' %}{% endif %}",
+      "sku": "{{ seo.product.sku|default:'' }}",
+      "brand": {
+        "@type": "Brand",
+        "name": "{{ seo.product.brand|default:store.name }}"
+      },
+      "offers": {
+        "@type": "Offer",
+        "url": "{{ seo.url|default:request.build_absolute_uri }}",
+        "priceCurrency": "{{ seo.product.currency|default:'IRR' }}",
+        "price": "{{ seo.product.price }}",
+        "availability": "{% if seo.product.availability %}{{ seo.product.availability }}{% else %}https://schema.org/InStock{% endif %}",
+        "priceValidUntil": "{{ seo.product.price_valid_until|default:'' }}"
+      },
+      {% if seo.product.rating %}
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "{{ seo.product.rating }}",
+          "reviewCount": "{{ seo.product.review_count|default:0 }}",
+          "bestRating": "5",
+          "worstRating": "1"
+        },
+      {% endif %}
+      "category": "{{ seo.product.category|default:'Food & Drink' }}"
+    },
+    {% endif %}
+
+    {% if seo.type == "restaurant" and seo.restaurant %}
+    {# Restaurant / Cafe (public menu page) #}
+    {
+      "@type": "Restaurant",
+      "@id": "{{ seo.url|default:request.build_absolute_uri }}#restaurant",
+      "name": "{{ seo.restaurant.name|default:store.name }}",
+      "description": "{{ seo.description|default:brand_tagline }}",
+      "url": "{{ seo.restaurant.menu_url|default:seo.url|default:request.build_absolute_uri }}",
+      "telephone": "{{ seo.restaurant.phone|default:store.phone }}",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "{{ seo.restaurant.address|default:store.address }}",
+        "addressLocality": "{{ seo.restaurant.city|default:store.city }}",
+        "addressCountry": "IR"
+      },
+      "priceRange": "{{ seo.restaurant.price_range|default:'$$' }}",
+      "servesCuisine": "{{ seo.restaurant.cuisine|default:store.business_type|default:'Cafe' }}",
+      "hasMenu": "{{ seo.restaurant.menu_url|default:seo.url|default:request.build_absolute_uri }}",
+      "openingHoursSpecification": [
+        {% for hours in seo.restaurant.opening_hours %}
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": "{{ hours.day }}",
+          "opens": "{{ hours.open }}",
+          "closes": "{{ hours.close }}",
+          "validFrom": "{{ hours.valid_from|default:'' }}",
+          "validThrough": "{{ hours.valid_through|default:'' }}"
+        }{% if not forloop.last %},{% endif %}
+        {% empty %}
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+          "opens": "09:00",
+          "closes": "23:00"
+        }
+        {% endfor %}
+      ],
+      "image": "{% if seo.image %}{{ seo.image }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'vendor/brand/og-default.png' %}{% endif %}",
+      "paymentAccepted": "Cash, Credit Card, Mobile Payment",
+      "currenciesAccepted": "IRR",
+      "areaServed": "{{ seo.restaurant.city|default:store.city|default:'Iran' }}"
+    },
+    {% endif %}
+
+    {# WebPage for all pages #}
+    {
+      "@type": "WebPage",
+      "@id": "{{ seo.url|default:request.build_absolute_uri }}#webpage",
+      "url": "{{ seo.url|default:request.build_absolute_uri }}",
+      "name": "{{ seo.title|default:brand_name }}",
+      "description": "{{ seo.description|default:brand_tagline }}",
+      "isPartOf": { "@id": "{{ request.scheme }}://{{ request.get_host }}/#website" },
+      "about": { "@id": "{{ request.scheme }}://{{ request.get_host }}/#organization" },
+      "inLanguage": "fa-IR",
+      {% if seo.breadcrumbs %}
+        "breadcrumb": { "@type": "BreadcrumbList", "itemListElement": [
+          {% for crumb in seo.breadcrumbs %}
+          { "@type": "ListItem", "position": {{ forloop.counter }}, "item": { "@id": "{{ crumb.url }}", "name": "{{ crumb.name }}" } }{% if not forloop.last %},{% endif %}
+          {% endfor %}
+        ]},
+      {% endif %}
+      "potentialAction": {
+        "@type": "ReadAction",
+        "target": "{{ seo.url|default:request.build_absolute_uri }}"
+      }
+    }
+  ]
+}
+</script>
+
+{# Extra JSON-LD objects (passed via context) #}
+{% if seo.json_ld_extra %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {% for obj in seo.json_ld_extra %}
+      {{ obj|safe }}{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+</script>
+{% endif %}
