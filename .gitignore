@@ -61,3 +61,6 @@ dmypy.json
 # OurFiles
 restaurant_cafe_saas_prd.md
 test.py
+changes.md
+logs/
+.github/
