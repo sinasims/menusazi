@@ -4,8 +4,6 @@
 هیچ OG tag یا Twitter card ندار — لینک بدون عکس و بدون عنوان نمایش داده می‌شود
 JSON-LD ندار (Restaurant / Menu / Product) — در گوگل «منوی کافه x» هیچ‌وقت به‌صورت ثروتمند نمایش داده نمی‌شود
 
-
-
 robots.txt، sitemap.xml، canonical، حتی favicon پیدا نشد
 فقط یک meta description ساده هست
 🟠 ۲. PWA نیست
@@ -14,8 +12,12 @@ manifest.json و service worker وجود ندارد (خودتان در changes.m
 دکمهٔ «افزودن به صفحهٔ اصلی» با آیکون منو
 سبد خرید آفلاین + Web Share واقعی روی موبایل
 (بعداً) push notification وضعیت سفارش
+
 🟡 ۳. تصاویر سنگین‌اند
 فقط loading="lazy" هست؛ نه srcset، نه WebP/AVIF. روی اینترنت موبایل ایران تفاوت محسوسی در LCP ایجاد می‌کند. (یک render_illustrations.js در اسکریپت‌ها هست — برای محصول بدون عکس احتمالاً خوب است، ولی بهینه‌سازی عکس واقعی انجام نشده.)
+
+
+
 
 🟡 ۴. آمادگی عملیاتی / DevOps
 مورد	وضعیت

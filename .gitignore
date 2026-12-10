@@ -57,3 +57,7 @@ dmypy.json
 
 # Profiling
 *.prof
+
+# OurFiles
+restaurant_cafe_saas_prd.md
+test.py
